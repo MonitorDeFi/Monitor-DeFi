@@ -11,15 +11,15 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='44' cy='20' r='4' fill='%2310b981'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Monitor DeFi">
-<meta property="og:description" content="Acompanhe suas posições na Aave, Morpho, Venus e Kamino e o saldo das carteiras em todas as redes: preço de liquidação e simulações.">
+<meta property="og:description" content="Acompanhe suas posições na Aave, Morpho, Venus, Kamino e Uniswap v3 e o saldo das carteiras em todas as redes: preço de liquidação e simulações.">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Monitor DeFi">
-<meta name="twitter:description" content="Acompanhe suas posições na Aave, Morpho, Venus e Kamino e o saldo das carteiras em todas as redes: preço de liquidação e simulações.">
+<meta name="twitter:description" content="Acompanhe suas posições na Aave, Morpho, Venus, Kamino e Uniswap v3 e o saldo das carteiras em todas as redes: preço de liquidação e simulações.">
 <!-- Depois de hospedar, adicione (URLs precisam ser absolutas, do seu domínio):
      <meta property="og:url" content="https://SEU-DOMINIO/">
      <meta property="og:image" content="https://SEU-DOMINIO/preview.png">  (ideal: 1200x630) -->
-<meta name="description" content="Acompanhe suas posições na Aave, Morpho, Venus e Kamino e o saldo das carteiras em todas as redes: preço de liquidação e simulações.">
+<meta name="description" content="Acompanhe suas posições na Aave, Morpho, Venus, Kamino e Uniswap v3 e o saldo das carteiras em todas as redes: preço de liquidação e simulações.">
 <style>
 :root{
   color-scheme: dark;
@@ -300,10 +300,10 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
         <circle class="radar-ping-b" cx="23" cy="39" r="2.2" fill="#38bdf8" opacity="0.85"/>
         <circle cx="32" cy="32" r="3.5" fill="#38bdf8"/>
       </svg>
-      <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + carteira</small></h1>
+      <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + Uniswap + carteira</small></h1>
     </div>
     <div class="hdr-right">
-      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.2.4</span>
+      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.3.0</span>
       <label for="autoRefreshSel" class="sr-only">Intervalo de atualização automática</label>
       <select class="hdr-sel" id="autoRefreshSel" title="Atualização automática das posições">
         <option value="0">Auto: Manual</option>
@@ -387,7 +387,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <div class="donate-qr" id="donateQr" role="img" aria-label="QR Code para doação em endereço EVM (Polygon, Base, BNB, Arbitrum, ETH)"></div>
     </div>
   </section>
-  <footer>Dados: API pública Aave v3 · API pública Morpho · API pública Venus · API pública Kamino · Blockscout, Jupiter &amp; RPC on-chain · DefiLlama · TradingView.<br>Painel informativo: não é aconselhamento financeiro. Os dados vêm de terceiros e podem estar atrasados ou incorretos — confirme antes de tomar decisões.</footer>
+  <footer>Dados: API pública Aave v3 · API pública Morpho · API pública Venus · API pública Kamino · Uniswap v3 on-chain · Blockscout, Jupiter &amp; RPC on-chain · DefiLlama · TradingView.<br>Painel informativo: não é aconselhamento financeiro. Os dados vêm de terceiros e podem estar atrasados ou incorretos — confirme antes de tomar decisões.</footer>
 </div>
 
 <script>
@@ -422,6 +422,9 @@ const sameAddr = (a,b) => (isSolAddr(a) || isSolAddr(b)) ? String(a||'').trim() 
 const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${cid===SOL_CID ? String(addr) : String(addr).toLowerCase()}` : null;
 
 /* ---------------------------------------------------------------------------
+   v2.3.0  Suporte a posições de liquidez (LP) na Uniswap v3 (Ethereum, Arbitrum, Polygon, Base, Optimism,
+           BNB Chain, Avalanche e Celo): leitura on-chain de pools, faixa de preço (In-Range / Out-of-Range),
+           liquidez em cada token e taxas acumuladas (unclaimed fees).
    v2.2.4  Adiciona campo de Avisos Salvos (armazenando todos os avisos de HF/liquidação e movimentação)
            com botão para Ocultar e Visualizar os avisos.
    v2.2.3  Pop-up de aviso permanece aberto na tela até que o usuário clique no botão (×) para fechar.
@@ -454,7 +457,7 @@ const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${c
    v2.0.0  Pacote de melhorias: limpa marcações residuais do HTML, adiciona
    v1.1.1  Versão base recebida para revisão.
    --------------------------------------------------------------------------- */
-const APP_VERSION = 'v2.2.4';
+const APP_VERSION = 'v2.3.0';
 function syncVersionBadge(){
   const el = document.getElementById('appVersion');
   if(el) el.textContent = APP_VERSION;
@@ -808,17 +811,17 @@ function renderMoves(){
   });
 }
 
-let PROTO_STATUS = {aave:null, morpho:null, venus:null, kamino:null};
+let PROTO_STATUS = {aave:null, morpho:null, venus:null, kamino:null, uniswap:null};
 function renderProtoStatus(){
   const el = $('#protoStatus'); if(!el) return;
-  if(!STATE){ el.innerHTML = '<span class="hint">Protocolos: Aave v3 · Morpho · Venus · Kamino</span>'; return; }
+  if(!STATE){ el.innerHTML = '<span class="hint">Protocolos: Aave v3 · Morpho · Venus · Kamino · Uniswap v3</span>'; return; }
   const item = (name, st) => {
     const cls = st === true ? 'ok' : st === false ? 'err' : '';
     const mark = st === true ? '✓' : st === false ? '!' : '…';
     const title = st === false ? `Falha parcial ao consultar ${name}` : `${name} consultado com sucesso`;
     return `<span class="proto-pill ${cls}" title="${esc(title)}">${esc(name)} ${mark}</span>`;
   };
-  el.innerHTML = item('Aave v3', PROTO_STATUS.aave) + item('Morpho', PROTO_STATUS.morpho) + item('Venus', PROTO_STATUS.venus) + item('Kamino', PROTO_STATUS.kamino);
+  el.innerHTML = item('Aave v3', PROTO_STATUS.aave) + item('Morpho', PROTO_STATUS.morpho) + item('Venus', PROTO_STATUS.venus) + item('Kamino', PROTO_STATUS.kamino) + item('Uniswap v3', PROTO_STATUS.uniswap);
 }
 
 let THEME = 'dark';
@@ -1573,19 +1576,303 @@ function applyMorphoData(w, d){
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Uniswap v3 (NonfungiblePositionManager) — leitura direta on-chain via RPC
+   --------------------------------------------------------------------------- */
+const UNIV3_NPM = {
+  1: '0xc36442b4a4522e871399cd717abdd847ab11fe88',
+  10: '0xc36442b4a4522e871399cd717abdd847ab11fe88',
+  137: '0xc36442b4a4522e871399cd717abdd847ab11fe88',
+  42161: '0xc36442b4a4522e871399cd717abdd847ab11fe88',
+  8453: '0x03a520b32c04bf3beef7beb72e919cf822ed34f1',
+  56: '0x7b8a01b39d58278b5de7e48c8449c9f4f5170613',
+  43114: '0x655c406ebfa14ee2006250925e54ec43ad184f8b',
+  42220: '0x3d79edaabc0eab6f08ed885c05fc0b014290d95a'
+};
+const UNIV3_FACTORY = {
+  1: '0x1f98431c8ad98523631ae4a59f267346ea31f984',
+  10: '0x1f98431c8ad98523631ae4a59f267346ea31f984',
+  137: '0x1f98431c8ad98523631ae4a59f267346ea31f984',
+  42161: '0x1f98431c8ad98523631ae4a59f267346ea31f984',
+  8453: '0x33128a8fc17869897dce68ed026d694621f6fdfd',
+  56: '0xdb1d10011ad0ff90774d0c6bb92e5c5c8b4461f7',
+  43114: '0x740b1c1de25031c31ff4fc9a62f554a55cd1bad8',
+  42220: '0xafe208a311b21f13ef87e33a90049fcae17a75de'
+};
+const UNIV3_SEL = {
+  balanceOf: '0x70a08231',
+  tokenOfOwnerByIndex: '0x2f745c59',
+  positions: '0x99fbab88',
+  collect: '0xfc6f7865',
+  getPool: '0x1698ee82',
+  slot0: '0x3850c7bd'
+};
+const Q96_BI = 1n << 96n;
+function decodeInt24Word(wordHex){
+  try{
+    const v = Number(BigInt('0x' + wordHex) & 0xffffffn);
+    return v >= 0x800000 ? v - 0x1000000 : v;
+  }catch(_e){ return 0; }
+}
+function tickToSqrtRatioX96(tick){
+  const ratio = Math.pow(1.0001, tick / 2) * Math.pow(2, 96);
+  if(!isFinite(ratio) || ratio <= 0) return 0n;
+  return BigInt(Math.floor(ratio));
+}
+function calcUniV3Amounts(L, sqrtP, tickCur, tickLower, tickUpper, dec0, dec1){
+  if(!(L > 0n) || !(sqrtP > 0n)) return {amt0:0, amt1:0};
+  const sqrtA = tickToSqrtRatioX96(tickLower);
+  const sqrtB = tickToSqrtRatioX96(tickUpper);
+  if(!(sqrtA > 0n) || !(sqrtB > 0n)) return {amt0:0, amt1:0};
+  let raw0 = 0n, raw1 = 0n;
+  if(tickCur < tickLower){
+    raw0 = (L * Q96_BI * (sqrtB - sqrtA)) / (sqrtB * sqrtA);
+  }else if(tickCur < tickUpper){
+    raw0 = (L * Q96_BI * (sqrtB - sqrtP)) / (sqrtB * sqrtP);
+    raw1 = (L * (sqrtP - sqrtA)) / Q96_BI;
+  }else{
+    raw1 = (L * (sqrtB - sqrtA)) / Q96_BI;
+  }
+  return {
+    amt0: Number(raw0) / 10**dec0,
+    amt1: Number(raw1) / 10**dec1
+  };
+}
+function knownTokenMeta(cid, addr){
+  const a = String(addr || '').toLowerCase();
+  const ex = (EXTRA_TOKENS[cid] || []).find(t => t.a.toLowerCase() === a);
+  if(ex) return {sym:ex.s, dec:ex.d};
+  return null;
+}
+
+async function fetchUniswapV3Data(u){
+  if(!isEvmAddr(u)) return Object.assign([], {ok:true});
+  const padU = u.toLowerCase().replace('0x','').padStart(64,'0');
+  const cids = Object.keys(UNIV3_NPM).map(Number);
+  let okCount = 0;
+  const MAX_UINT128_HEX = '00000000000000000000000000000000ffffffffffffffffffffffffffffffff';
+
+  const perChain = await pool(cids, 8, async cid => {
+    const npm = UNIV3_NPM[cid];
+    const factory = UNIV3_FACTORY[cid];
+    try{
+      const bRes = await rpcBatch(cid, [{method:'eth_call', params:[{to:npm, data:UNIV3_SEL.balanceOf + padU}, 'latest']}]);
+      if(!bRes || typeof bRes[0] !== 'string' || !bRes[0].startsWith('0x')) return null;
+      okCount++;
+      const count = Math.min(25, Number(BigInt(bRes[0] === '0x' ? '0x0' : bRes[0])));
+      if(!(count > 0)) return [];
+
+      const idReqs = [];
+      for(let i = 0; i < count; i++){
+        idReqs.push({method:'eth_call', params:[{to:npm, data:UNIV3_SEL.tokenOfOwnerByIndex + padU + i.toString(16).padStart(64,'0')}, 'latest']});
+      }
+      const idRes = await rpcBatch(cid, idReqs);
+      if(!idRes) return [];
+      const tokenIds = idRes
+        .map(h => (typeof h === 'string' && /^0x[0-9a-f]+$/i.test(h)) ? BigInt(h) : null)
+        .filter(v => v != null);
+      if(!tokenIds.length) return [];
+
+      const posReqs = [];
+      for(const tid of tokenIds){
+        const tidHex = tid.toString(16).padStart(64,'0');
+        posReqs.push({method:'eth_call', params:[{to:npm, data:UNIV3_SEL.positions + tidHex}, 'latest']});
+        posReqs.push({method:'eth_call', params:[{from:u, to:npm, data:UNIV3_SEL.collect + tidHex + padU + MAX_UINT128_HEX + MAX_UINT128_HEX}, 'latest']});
+      }
+      const posRes = await rpcBatch(cid, posReqs) || [];
+      const activePos = [];
+      const poolKeys = new Map();
+      const unknownToks = new Set();
+
+      tokenIds.forEach((tid, idx) => {
+        const pHex = posRes[idx * 2];
+        const cHex = posRes[idx * 2 + 1];
+        if(typeof pHex !== 'string' || !pHex.startsWith('0x') || pHex.length < 2 + 64 * 12) return;
+        const raw = pHex.slice(2);
+        const word = i => raw.slice(i * 64, (i + 1) * 64);
+        const token0 = '0x' + word(2).slice(24).toLowerCase();
+        const token1 = '0x' + word(3).slice(24).toLowerCase();
+        const fee = Number(BigInt('0x' + word(4)));
+        const tickLower = decodeInt24Word(word(5));
+        const tickUpper = decodeInt24Word(word(6));
+        const liquidity = BigInt('0x' + word(7));
+        let owed0 = BigInt('0x' + word(10));
+        let owed1 = BigInt('0x' + word(11));
+        if(typeof cHex === 'string' && cHex.startsWith('0x') && cHex.length >= 130){
+          try{
+            const cRaw = cHex.slice(2);
+            const c0 = BigInt('0x' + cRaw.slice(0, 64));
+            const c1 = BigInt('0x' + cRaw.slice(64, 128));
+            if(c0 > owed0) owed0 = c0;
+            if(c1 > owed1) owed1 = c1;
+          }catch(_e){}
+        }
+        if(liquidity === 0n && owed0 === 0n && owed1 === 0n) return;
+        const pk = `${token0}|${token1}|${fee}`;
+        if(!poolKeys.has(pk)) poolKeys.set(pk, {token0, token1, fee});
+        if(!knownTokenMeta(cid, token0)) unknownToks.add(token0);
+        if(!knownTokenMeta(cid, token1)) unknownToks.add(token1);
+        activePos.push({tid:tid.toString(), token0, token1, fee, tickLower, tickUpper, liquidity, owed0, owed1, pk});
+      });
+
+      if(!activePos.length) return [];
+
+      const pkList = [...poolKeys.entries()];
+      const unkList = [...unknownToks];
+      const auxReqs = [];
+      for(const [, pm] of pkList){
+        const d = UNIV3_SEL.getPool
+          + pm.token0.replace('0x','').padStart(64,'0')
+          + pm.token1.replace('0x','').padStart(64,'0')
+          + pm.fee.toString(16).padStart(64,'0');
+        auxReqs.push({method:'eth_call', params:[{to:factory, data:d}, 'latest']});
+      }
+      const tokMetaStart = auxReqs.length;
+      for(const tAddr of unkList){
+        auxReqs.push({method:'eth_call', params:[{to:tAddr, data:ERC20_SEL.symbol}, 'latest']});
+        auxReqs.push({method:'eth_call', params:[{to:tAddr, data:ERC20_SEL.decimals}, 'latest']});
+      }
+      const auxRes = await rpcBatch(cid, auxReqs) || [];
+      const tokMetaMap = new Map();
+      unkList.forEach((tAddr, idx) => {
+        const sym = decodeAbiString(auxRes[tokMetaStart + idx * 2]) || 'TOKEN';
+        const decVal = decodeAbiUint(auxRes[tokMetaStart + idx * 2 + 1]);
+        const dec = (decVal != null && decVal >= 0 && decVal <= 36) ? decVal : 18;
+        tokMetaMap.set(tAddr, {sym, dec});
+      });
+
+      const slotReqs = [];
+      const poolAddrByKey = new Map();
+      pkList.forEach(([pk], idx) => {
+        const r = auxRes[idx];
+        if(typeof r === 'string' && r.startsWith('0x') && r.length >= 66){
+          const pAddr = '0x' + r.slice(26, 66).toLowerCase();
+          if(!/^0x0+$/.test(pAddr)){
+            poolAddrByKey.set(pk, {pAddr, slotIdx:slotReqs.length});
+            slotReqs.push({method:'eth_call', params:[{to:pAddr, data:UNIV3_SEL.slot0}, 'latest']});
+          }
+        }
+      });
+      const slotRes = slotReqs.length ? (await rpcBatch(cid, slotReqs) || []) : [];
+
+      const outPos = [];
+      for(const p of activePos){
+        const pInfo = poolAddrByKey.get(p.pk);
+        if(!pInfo) continue;
+        const sHex = slotRes[pInfo.slotIdx];
+        if(typeof sHex !== 'string' || !sHex.startsWith('0x') || sHex.length < 130) continue;
+        const sRaw = sHex.slice(2);
+        const sqrtP = BigInt('0x' + sRaw.slice(0, 64));
+        const tickCur = decodeInt24Word(sRaw.slice(64, 128));
+        const m0 = knownTokenMeta(cid, p.token0) || tokMetaMap.get(p.token0) || {sym:'TOKEN0', dec:18};
+        const m1 = knownTokenMeta(cid, p.token1) || tokMetaMap.get(p.token1) || {sym:'TOKEN1', dec:18};
+        const {amt0, amt1} = calcUniV3Amounts(p.liquidity, sqrtP, tickCur, p.tickLower, p.tickUpper, m0.dec, m1.dec);
+        const fee0 = Number(p.owed0) / 10**m0.dec;
+        const fee1 = Number(p.owed1) / 10**m1.dec;
+        const decDiff = m0.dec - m1.dec;
+        const price0In1 = (Number(sqrtP) / Math.pow(2, 96)) ** 2 * Math.pow(10, decDiff);
+        const minP0In1 = Math.pow(1.0001, p.tickLower) * Math.pow(10, decDiff);
+        const maxP0In1 = Math.pow(1.0001, p.tickUpper) * Math.pow(10, decDiff);
+        const inRange = p.liquidity > 0n && tickCur >= p.tickLower && tickCur < p.tickUpper;
+        outPos.push({
+          cid,
+          tokenId: p.tid,
+          poolAddress: pInfo.pAddr,
+          fee: p.fee,
+          tickLower: p.tickLower,
+          tickUpper: p.tickUpper,
+          tickCur,
+          inRange,
+          hasLiquidity: p.liquidity > 0n,
+          token0: {addr:p.token0, sym:m0.sym, dec:m0.dec, amt:amt0, feeAmt:fee0, px:0},
+          token1: {addr:p.token1, sym:m1.sym, dec:m1.dec, amt:amt1, feeAmt:fee1, px:0},
+          price0In1,
+          minP0In1,
+          maxP0In1
+        });
+      }
+      return outPos;
+    }catch(_e){ return null; }
+  });
+
+  const allPos = perChain.filter(Array.isArray).flat();
+  if(allPos.length){
+    const llamaKeys = new Set();
+    for(const p of allPos){
+      const k0 = pcoin(p.cid, p.token0.addr);
+      const k1 = pcoin(p.cid, p.token1.addr);
+      if(k0) llamaKeys.add(k0);
+      if(k1) llamaKeys.add(k1);
+    }
+    const pxMap = {};
+    if(llamaKeys.size){
+      const chunk = [...llamaKeys];
+      try{
+        const j = await (await fetchT('https://coins.llama.fi/prices/current/' + chunk.join(','), {cache:'no-store'}, 6500)).json();
+        for(const [k, v] of Object.entries(j.coins || {})){
+          if(v && v.price > 0) pxMap[k.toLowerCase()] = +v.price;
+        }
+      }catch(_e){}
+    }
+    for(const p of allPos){
+      const k0 = (pcoin(p.cid, p.token0.addr) || '').toLowerCase();
+      const k1 = (pcoin(p.cid, p.token1.addr) || '').toLowerCase();
+      let p0 = pxMap[k0] || (isPureStable(p.token0.sym) ? 1 : 0);
+      let p1 = pxMap[k1] || (isPureStable(p.token1.sym) ? 1 : 0);
+      if(!p0 && p1 > 0 && p.price0In1 > 0) p0 = p1 * p.price0In1;
+      if(!p1 && p0 > 0 && p.price0In1 > 0) p1 = p0 / p.price0In1;
+      p.token0.px = p0;
+      p.token1.px = p1;
+    }
+  }
+  allPos.ok = okCount > 0;
+  return allPos;
+}
+
+function applyUniswapV3Data(w, uniData){
+  w.uniswap = [];
+  if(!Array.isArray(uniData)) return;
+  for(const p of uniData){
+    const tot0 = (p.token0.amt + p.token0.feeAmt) * (p.token0.px || 0);
+    const tot1 = (p.token1.amt + p.token1.feeAmt) * (p.token1.px || 0);
+    if(tot0 + tot1 < 0.25 && (p.token0.amt + p.token1.amt + p.token0.feeAmt + p.token1.feeAmt) <= 0) continue;
+    p.token0.icon = cmcLogoFor(p.token0.sym, p.cid, p.token0.addr);
+    p.token1.icon = cmcLogoFor(p.token1.sym, p.cid, p.token1.addr);
+    w.uniswap.push(p);
+  }
+}
+
+function uniPosStats(p){
+  const px0 = effPrice(p.token0.sym, p.token0.px || 0);
+  const px1 = effPrice(p.token1.sym, p.token1.px || 0);
+  const liq0Usd = p.token0.amt * px0;
+  const liq1Usd = p.token1.amt * px1;
+  const fee0Usd = p.token0.feeAmt * px0;
+  const fee1Usd = p.token1.feeAmt * px1;
+  return {
+    px0, px1,
+    liq0Usd, liq1Usd,
+    fee0Usd, fee1Usd,
+    liqUsd: liq0Usd + liq1Usd,
+    feeUsd: fee0Usd + fee1Usd,
+    totalUsd: liq0Usd + liq1Usd + fee0Usd + fee1Usd
+  };
+}
+
 async function loadWalletCore(u, chainIds){
   if(isSolAddr(u)){
     const kaRes = await fetchKaminoData(u).catch(e=>{ console.warn('kamino',e); return null; });
-    const w = {addr:u, isSol:true, markets:[], active:[], supplies:[], borrows:[], hold:[], holdFail:[], v3hold:[], aaveFail:false, morphoFail:false, venusFail:false, kaminoFail:!(kaRes && kaRes.ok), venusTokens:new Set()};
+    const w = {addr:u, isSol:true, markets:[], active:[], supplies:[], borrows:[], hold:[], holdFail:[], v3hold:[], uniswap:[], aaveFail:false, morphoFail:false, venusFail:false, kaminoFail:!(kaRes && kaRes.ok), uniswapFail:false, venusTokens:new Set()};
     applyKaminoData(w, kaRes);
     applyLogoOverrides([w]);
     return w;
   }
   let aaveFail = false;
-  const [mRes, moRes, veRes] = await Promise.all([
+  const [mRes, moRes, veRes, uniRes] = await Promise.all([
     gql(Q_MARKETS,{c:chainIds,u}).catch(e=>{ console.warn('aave',e); aaveFail = true; return {markets:[]}; }),
     mgql(Q_MORPHO,{u:[u]}).catch(e=>{ console.warn('morpho',e); return null; }),
-    fetchVenusData(u).catch(e=>{ console.warn('venus',e); return null; })
+    fetchVenusData(u).catch(e=>{ console.warn('venus',e); return null; }),
+    fetchUniswapV3Data(u).catch(e=>{ console.warn('uniswap',e); return null; })
   ]);
   const markets = mRes?.markets || [];
   const active = markets.filter(m=>m.userState && (Math.abs(+m.userState.netWorth)>0.005 || +m.userState.totalCollateralBase>0.005 || +m.userState.totalDebtBase>0.005));
@@ -1594,9 +1881,10 @@ async function loadWalletCore(u, chainIds){
     const p = await gql(Q_POS,{u,ms:active.map(m=>({address:m.address,chainId:m.chain.chainId}))});
     supplies=p.userSupplies; borrows=p.userBorrows;
   }
-  const w = {addr:u, isSol:false, markets, active, supplies, borrows, hold:[], holdFail:[], v3hold:[], aaveFail, morphoFail:!moRes, venusFail:!(veRes && veRes.ok), kaminoFail:false, venusTokens:new Set()};
+  const w = {addr:u, isSol:false, markets, active, supplies, borrows, hold:[], holdFail:[], v3hold:[], uniswap:[], aaveFail, morphoFail:!moRes, venusFail:!(veRes && veRes.ok), kaminoFail:false, uniswapFail:!(uniRes && uniRes.ok), venusTokens:new Set()};
   applyMorphoData(w, moRes);
   applyVenusData(w, veRes);
+  applyUniswapV3Data(w, uniRes);
   applyLogoOverrides([w]);
   return w;
 }
@@ -1607,9 +1895,9 @@ async function loadAll(addrs){
   BS_CACHE.clear(); BS_INFLIGHT.clear(); TX_CACHE.clear(); PRE_NATIVE.clear();
   LAST_ALERT_SIG = ''; LAST_ALERT_TS = 0;
   try{
-    PROTO_STATUS = {aave:null, morpho:null, venus:null, kamino:null};
+    PROTO_STATUS = {aave:null, morpho:null, venus:null, kamino:null, uniswap:null};
     renderProtoStatus();
-    setStatus('Buscando Aave, Morpho, Venus, Kamino e cotações…');
+    setStatus('Buscando Aave, Morpho, Venus, Kamino, Uniswap v3 e cotações…');
     const brlPromise = fetchBrl().then(()=>updateTiles());
     prefetchHoldings(addrs);
     const hasEvm = addrs.some(isEvmAddr);
@@ -1640,7 +1928,8 @@ async function loadAll(addrs){
       aave: aaveChainOk && !wallets.some(w=>w.aaveFail),
       morpho: !wallets.some(w=>w.morphoFail),
       venus: !wallets.some(w=>w.venusFail),
-      kamino: !wallets.some(w=>w.kaminoFail)
+      kamino: !wallets.some(w=>w.kaminoFail),
+      uniswap: !wallets.some(w=>w.uniswapFail)
     };
     refreshWbtcField();
     renderAll();
@@ -1721,6 +2010,12 @@ function applyLogoOverrides(wallets){
       if(!r?.currency) continue;
       const u = cmcLogoFor(r.currency.symbol, r.market?.chain?.chainId, r.currency.address);
       if(u) r.currency.imageUrl = u;
+    }
+    for(const p of (w.uniswap||[])){
+      const u0 = cmcLogoFor(p.token0.sym, p.cid, p.token0.addr);
+      const u1 = cmcLogoFor(p.token1.sym, p.cid, p.token1.addr);
+      if(u0) p.token0.icon = u0;
+      if(u1) p.token1.icon = u1;
     }
   }
 }
@@ -2528,9 +2823,68 @@ function marketCard({w,m,ms,mb,view}, i){
   </div>`;
 }
 
+function uniswapCard(item){
+  const {w, p} = item;
+  const multi = onWallets().length > 1;
+  const st = uniPosStats(p);
+  const chName = CH_NAME[p.cid] || ((STATE?.chains||[]).find(c=>c.chainId===p.cid)||{}).name || p.cid;
+  const feeTier = (p.fee / 10000).toLocaleString('pt-BR', {maximumFractionDigits:2}) + '%';
+  const statusPill = p.inRange
+    ? '<span class="pill" style="border-color:var(--good);color:var(--good)">● In-Range</span>'
+    : (p.hasLiquidity
+        ? '<span class="pill" style="border-color:var(--warn);color:var(--warn)">▲ Out-of-Range</span>'
+        : '<span class="pill" style="border-color:var(--muted);color:var(--muted)">Somente taxas</span>');
+  const invert = isPureStable(p.token0.sym) && !isPureStable(p.token1.sym);
+  const baseSym = invert ? p.token1.sym : p.token0.sym;
+  const quoteSym = invert ? p.token0.sym : p.token1.sym;
+  const curRatio = invert ? (p.price0In1 > 0 ? 1 / p.price0In1 : 0) : p.price0In1;
+  const minRatio = invert ? (p.maxP0In1 > 0 ? 1 / p.maxP0In1 : 0) : p.minP0In1;
+  const maxRatio = invert ? (p.minP0In1 > 0 ? 1 / p.minP0In1 : 0) : p.maxP0In1;
+  const fmtR = v => !(v > 0) || !isFinite(v) ? '—' : (v > 1e12 ? '∞' : fmtNum(v, v < 1 ? 6 : (v < 100 ? 4 : 2)));
+  const share0 = st.liqUsd > 0 ? st.liq0Usd / st.liqUsd : 0;
+  const share1 = st.liqUsd > 0 ? st.liq1Usd / st.liqUsd : 0;
+
+  return `<div class="card">
+    <div class="mkt-head">
+      <h2>${esc(chName)} · Uniswap v3 · ${esc(p.token0.sym)}/${esc(p.token1.sym)}</h2>
+      <span class="hint">${multi?`<b>${wNameH(w.addr)}</b> · `:''}<span class="pill">Fee ${esc(feeTier)}</span> <span class="pill">NFT #${esc(p.tokenId)}</span> ${statusPill}</span>
+    </div>
+    <div class="mkt-stats">
+      <div><div class="l">Status da Pool</div><div class="v ${p.inRange?'hf-good':'hf-warn'}">${p.inRange?'In-Range':(p.hasLiquidity?'Out-of-Range':'Sem liquidez')}</div><div class="l">${fmtPct(share0,0)} ${esc(p.token0.sym)} / ${fmtPct(share1,0)} ${esc(p.token1.sym)}</div></div>
+      <div><div class="l">Valor Total</div><div class="v priv">${fmtUsd(st.totalUsd,2)}</div></div>
+      <div><div class="l">Liquidez na Pool</div><div class="v priv">${fmtUsd(st.liqUsd,2)}</div></div>
+      <div><div class="l">Taxas a Coletar</div><div class="v pos priv">+${fmtUsd(st.feeUsd,2)}</div></div>
+      <div><div class="l">Faixa (${esc(quoteSym)} por ${esc(baseSym)})</div><div class="v" style="font-size:14px">${fmtR(minRatio)} – ${fmtR(maxRatio)}</div><div class="l">Atual: <b>${fmtR(curRatio)}</b> ${esc(quoteSym)}</div></div>
+    </div>
+    <div class="sim">
+      <div class="row"><b>Ativos na Pool &amp; Taxas Acumuladas</b></div>
+      <div class="tblwrap"><table class="simtbl">
+        <caption class="sr-only">Detalhes da posição Uniswap v3</caption>
+        <thead><tr><th scope="col">Ativo</th><th scope="col">Na Pool (Liquidez)</th><th scope="col">Taxas a Coletar</th><th scope="col">Preço</th><th scope="col">Total USD</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="asset">${tokIcon(p.token0.icon, p.token0.sym, p.cid, p.token0.addr)}${esc(p.token0.sym)}</div></td>
+            <td class="priv" data-l="Na Pool">${fmtNum(p.token0.amt, 6)} <span class="hint">(${fmtUsd(st.liq0Usd,2)})</span></td>
+            <td class="priv pos" data-l="Taxas">+${fmtNum(p.token0.feeAmt, 6)} <span class="hint">(${fmtUsd(st.fee0Usd,2)})</span></td>
+            <td data-l="Preço">${fmtUsd(st.px0, st.px0<10?4:2)}${wbtcMark(p.token0.sym)}</td>
+            <td class="priv" data-l="Total USD">${fmtUsd(st.liq0Usd + st.fee0Usd, 2)}</td>
+          </tr>
+          <tr>
+            <td><div class="asset">${tokIcon(p.token1.icon, p.token1.sym, p.cid, p.token1.addr)}${esc(p.token1.sym)}</div></td>
+            <td class="priv" data-l="Na Pool">${fmtNum(p.token1.amt, 6)} <span class="hint">(${fmtUsd(st.liq1Usd,2)})</span></td>
+            <td class="priv pos" data-l="Taxas">+${fmtNum(p.token1.feeAmt, 6)} <span class="hint">(${fmtUsd(st.fee1Usd,2)})</span></td>
+            <td data-l="Preço">${fmtUsd(st.px1, st.px1<10?4:2)}${wbtcMark(p.token1.sym)}</td>
+            <td class="priv" data-l="Total USD">${fmtUsd(st.liq1Usd + st.fee1Usd, 2)}</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
 function scanCard(){
   const ws = STATE?.wallets || [];
-  if(!ws.length || !ws.some(w=>w.hold.length||w.holdFail.length||w.active.length)) return '';
+  if(!ws.length || !ws.some(w=>w.hold.length||w.holdFail.length||w.active.length||(w.uniswap&&w.uniswap.length))) return '';
   const ids = [...new Set([...(STATE.chains||[]).map(c=>c.chainId), ...EVM_ALL_CHAINS, ...Object.keys(RPC).map(Number), ...Object.keys(BLOCKSCOUT).map(Number), SOL_CID])];
   const nm = id => CH_NAME[id] || ((STATE.chains||[]).find(c=>c.chainId===id)||{}).name || id;
   const cell = (w, cid) => {
@@ -2539,6 +2893,7 @@ function scanCard(){
     const morpho = w.supplies.filter(r=>rows(r)&&r.morpho).reduce((a,r)=>a+rowUsd(r),0) - w.borrows.filter(r=>rows(r)&&r.morpho).reduce((a,r)=>a+rowUsd(r),0);
     const venus = w.supplies.filter(r=>rows(r)&&r.venus).reduce((a,r)=>a+rowUsd(r),0) - w.borrows.filter(r=>rows(r)&&r.venus).reduce((a,r)=>a+rowUsd(r),0);
     const kamino = w.supplies.filter(r=>rows(r)&&r.kamino).reduce((a,r)=>a+rowUsd(r),0) - w.borrows.filter(r=>rows(r)&&r.kamino).reduce((a,r)=>a+rowUsd(r),0);
+    const uni = (w.uniswap||[]).filter(p=>p.cid===cid).reduce((a,p)=>a+uniPosStats(p).totalUsd,0);
     const hs = w.hold.filter(h=>h.chainId===cid);
     const wal = hs.filter(h=>h.kind==='w' && !hiddenHold(h)).reduce((a,h)=>a+holdUsd(h),0);
     const parts = [];
@@ -2546,16 +2901,17 @@ function scanCard(){
     if(Math.abs(morpho)>=0.5) parts.push(`Morpho ${fmtUsd(morpho,0)}`);
     if(Math.abs(venus)>=0.5) parts.push(`Venus ${fmtUsd(venus,0)}`);
     if(Math.abs(kamino)>=0.5) parts.push(`Kamino ${fmtUsd(kamino,0)}`);
+    if(Math.abs(uni)>=0.5) parts.push(`Uniswap ${fmtUsd(uni,0)}`);
     if(wal>=0.01) parts.push(`carteira ${fmtUsd(wal, wal<10?2:0)}`);
     const fail = w.holdFail.includes(cid) ? ' <span class="hint">· via RPC</span>' : '';
-    const total = aave+morpho+venus+kamino+wal;
+    const total = aave+morpho+venus+kamino+uni+wal;
     return {total, html: parts.length ? parts.join(' · ')+fail : `<span class="hint">vazio ✓</span>`};
   };
   const data = ids.map(cid=>({cid, cells: ws.map(w=>cell(w,cid))})).map(r=>({...r, tot:r.cells.reduce((a,c)=>a+Math.abs(c.total),0)}))
     .sort((a,b)=>(b.tot>=0.5)-(a.tot>=0.5) || b.tot-a.tot || String(nm(a.cid)).localeCompare(String(nm(b.cid))));
-  const src = cid => cid===SOL_CID ? 'Kamino + Solana' : [(STATE.chains||[]).some(c=>c.chainId===cid)?'Aave':'', VENUS_CHAINS.includes(cid)?'Venus':'', BLOCKSCOUT[cid]?'explorador':'', RPC[cid]?'blockchain':''].filter(Boolean).join(' + ');
+  const src = cid => cid===SOL_CID ? 'Kamino + Solana' : [(STATE.chains||[]).some(c=>c.chainId===cid)?'Aave':'', VENUS_CHAINS.includes(cid)?'Venus':'', UNIV3_NPM[cid]?'Uniswap v3':'', BLOCKSCOUT[cid]?'explorador':'', RPC[cid]?'blockchain':''].filter(Boolean).join(' + ');
   const used = data.filter(r=>r.tot>=0.5).length;
-  return `<details class="card" id="scanCard"><summary><b>Cobertura do scan</b> <span class="hint">${data.length} redes × ${ws.length} carteira(s) · ${used} rede(s) com saldo · Aave, Morpho, Venus e Kamino ativos</span></summary>
+  return `<details class="card" id="scanCard"><summary><b>Cobertura do scan</b> <span class="hint">${data.length} redes × ${ws.length} carteira(s) · ${used} rede(s) com saldo · Aave, Morpho, Venus, Kamino e Uniswap v3 ativos</span></summary>
     <div class="tblwrap"><table><caption class="sr-only">Cobertura do scan por rede</caption>
       <thead><tr><th scope="col">Rede</th><th scope="col">Fontes</th>${ws.map(w=>`<th scope="col">${wNameH(w.addr)}</th>`).join('')}</tr></thead>
       <tbody>${data.map(r=>`<tr><td>${esc(nm(r.cid))}</td><td class="hint">${esc(src(r.cid))}</td>${r.cells.map(c=>`<td>${c.html}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -3084,13 +3440,15 @@ function renderAll(){
   syncVersionBadge();
   renderProtoStatus();
   const cards = STATE ? collectCards() : [];
+  const uniItems = STATE ? onWallets().flatMap(w => (w.uniswap || []).map(p => ({w, p}))) : [];
   SIM_DELTA = {}; LIQ = {};
   if(STATE){
     const allS=[], allB=[];
     for(const c of cards){ allS.push(...supItems(c.ms)); allB.push(...borItems(c.mb)); }
+    const uniUsd = uniItems.reduce((a, it) => a + uniPosStats(it.p).totalUsd, 0);
     const hold = onWallets().flatMap(w=>w.hold);
     TILE_BASE = {
-      S:allS.reduce((a,x)=>a+x.usd,0),
+      S:allS.reduce((a,x)=>a+x.usd,0) + uniUsd,
       D:allB.reduce((a,x)=>a+x.usd,0),
       E:netApy(allS,allB).earn,
       wal:hold.filter(h=>h.kind==='w' && !hiddenHold(h)).reduce((a,h)=>a+holdUsd(h),0)
@@ -3099,8 +3457,11 @@ function renderAll(){
     TILE_BASE = null;
   }
   const tiles = STATE ? `<div class="tiles" id="tiles"></div>` : '';
+  const uniHtml = uniItems.map(it => uniswapCard(it)).join('');
   const body = STATE
-    ? (cards.length ? cards.map((c,i)=>marketCard(c,i)).join('') : `<div class="card empty">Nenhuma posição ativa na Aave v3, Morpho, Venus ou Kamino para este(s) endereço(s).</div>`)
+    ? ((cards.length || uniItems.length)
+        ? cards.map((c,i)=>marketCard(c,i)).join('') + uniHtml
+        : `<div class="card empty">Nenhuma posição ativa na Aave v3, Morpho, Venus, Kamino ou Uniswap v3 para este(s) endereço(s).</div>`)
     : '';
   const holdHtml = STATE ? holdingsCard() : '';
   const scanHtml = STATE ? scanCard() : '';
@@ -3148,6 +3509,7 @@ function walletValue(w){
   let v = 0;
   for(const r of w.supplies) v += rowUsd(r);
   for(const r of w.borrows) v -= rowUsd(r);
+  for(const p of (w.uniswap || [])) v += uniPosStats(p).totalUsd;
   for(const h of w.hold) if(!hiddenHold(h)) v += holdUsd(h);
   return v;
 }
