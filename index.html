@@ -189,6 +189,9 @@ details summary{cursor:pointer;color:var(--text-2)}
 .donate-qr{flex:none;background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;width:108px;height:108px}
 .donate-qr img,.donate-qr canvas{display:block;width:96px;height:96px}
 footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 0}
+.visit-box{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text-2);font-size:11px;font-variant-numeric:tabular-nums}
+.visit-box b{color:var(--text);font-family:var(--mono)}
+.visit-dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good)}
 @media (max-width:600px){
   .tile .v,.vb .vusd{font-size:17px}
   .tiles{grid-template-columns:1fr 1fr}
@@ -303,7 +306,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + Uniswap + carteira</small></h1>
     </div>
     <div class="hdr-right">
-      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.3.0</span>
+      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.3.1</span>
       <label for="autoRefreshSel" class="sr-only">Intervalo de atualização automática</label>
       <select class="hdr-sel" id="autoRefreshSel" title="Atualização automática das posições">
         <option value="0">Auto: Manual</option>
@@ -387,7 +390,10 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <div class="donate-qr" id="donateQr" role="img" aria-label="QR Code para doação em endereço EVM (Polygon, Base, BNB, Arbitrum, ETH)"></div>
     </div>
   </section>
-  <footer>Dados: API pública Aave v3 · API pública Morpho · API pública Venus · API pública Kamino · Uniswap v3 on-chain · Blockscout, Jupiter &amp; RPC on-chain · DefiLlama · TradingView.<br>Painel informativo: não é aconselhamento financeiro. Os dados vêm de terceiros e podem estar atrasados ou incorretos — confirme antes de tomar decisões.</footer>
+  <footer>
+    <div>Dados: API pública Aave v3 · API pública Morpho · API pública Venus · API pública Kamino · Uniswap v3 on-chain · Blockscout, Jupiter &amp; RPC on-chain · DefiLlama · TradingView.<br>Painel informativo: não é aconselhamento financeiro. Os dados vêm de terceiros e podem estar atrasados ou incorretos — confirme antes de tomar decisões.</div>
+    <div id="visitorWrap"><span class="visit-box" id="visitorBadge" title="Contador de visitas do Monitor DeFi"><span class="visit-dot"></span><span>Visitantes: <b id="visitorCount">…</b></span></span></div>
+  </footer>
 </div>
 
 <script>
@@ -422,6 +428,7 @@ const sameAddr = (a,b) => (isSolAddr(a) || isSolAddr(b)) ? String(a||'').trim() 
 const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${cid===SOL_CID ? String(addr) : String(addr).toLowerCase()}` : null;
 
 /* ---------------------------------------------------------------------------
+   v2.3.1  Adiciona contador de visitantes no rodapé (visitantes únicos e total de acessos).
    v2.3.0  Suporte a posições de liquidez (LP) na Uniswap v3 (Ethereum, Arbitrum, Polygon, Base, Optimism,
            BNB Chain, Avalanche e Celo): leitura on-chain de pools, faixa de preço (In-Range / Out-of-Range),
            liquidez em cada token e taxas acumuladas (unclaimed fees).
@@ -457,7 +464,7 @@ const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${c
    v2.0.0  Pacote de melhorias: limpa marcações residuais do HTML, adiciona
    v1.1.1  Versão base recebida para revisão.
    --------------------------------------------------------------------------- */
-const APP_VERSION = 'v2.3.0';
+const APP_VERSION = 'v2.3.1';
 function syncVersionBadge(){
   const el = document.getElementById('appVersion');
   if(el) el.textContent = APP_VERSION;
@@ -3754,6 +3761,89 @@ function attachPwaManifest(){
   }catch(_e){}
 }
 
+async function initVisitorCounter(){
+  const badge = document.getElementById('visitorBadge');
+  if(!badge) return;
+  const NS = 'monitor_defi_0x12e0568fb986';
+  const UNIQ_KEY = 'monitor_defi_visited_uniq';
+  const CACHE_KEY = 'monitor_defi_visit_cache';
+  const SESSION_KEY = 'monitor_defi_visit_session';
+  let isNewUniq = false;
+  let isNewSession = false;
+  try{
+    if(!localStorage.getItem(UNIQ_KEY)){
+      isNewUniq = true;
+      localStorage.setItem(UNIQ_KEY, '1');
+    }
+  }catch(_e){}
+  try{
+    if(!sessionStorage.getItem(SESSION_KEY)){
+      isNewSession = true;
+      sessionStorage.setItem(SESSION_KEY, '1');
+    }
+  }catch(_e){ isNewSession = true; }
+
+  const renderBadge = (uniq, hits) => {
+    const u = Math.max(1, Number(uniq) || 1);
+    const h = Math.max(u, Number(hits) || u);
+    badge.innerHTML = `<span class="visit-dot"></span><span>Visitantes: <b>${u.toLocaleString('pt-BR')}</b> · Acessos: <b>${h.toLocaleString('pt-BR')}</b></span>`;
+  };
+
+  let cached = {u:1, h:1};
+  try{
+    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if(raw && (+raw.u > 0 || +raw.h > 0)) cached = {u:Math.max(1, +raw.u||1), h:Math.max(1, +raw.h||1)};
+  }catch(_e){}
+
+  const queryCounter = async (baseUrl, key, inc) => {
+    const url = `${baseUrl}/${NS}/${key}${inc ? '/up' : ''}`;
+    const r = await fetchT(url, {cache:'no-store'}, 5000);
+    if(!r.ok) throw new Error('status ' + r.status);
+    const j = await r.json();
+    const val = +(j?.count ?? j?.value ?? 0);
+    if(!(val >= 0)) throw new Error('invalid count');
+    return val;
+  };
+
+  for(const apiBase of ['https://api.counterapi.dev/v1', 'https://abacus.jasoncameron.dev']){
+    try{
+      if(apiBase.includes('counterapi.dev')){
+        const [hVal, uVal] = await Promise.all([
+          queryCounter(apiBase, 'hits', isNewSession),
+          queryCounter(apiBase, 'unique', isNewUniq).catch(()=>0)
+        ]);
+        const hits = Math.max(1, hVal || 1);
+        const uniq = Math.max(1, uVal || hits);
+        try{ localStorage.setItem(CACHE_KEY, JSON.stringify({u:uniq, h:hits})); }catch(_e){}
+        renderBadge(uniq, hits);
+        return;
+      }else{
+        const hUrl = `${apiBase}/${isNewSession ? 'hit' : 'get'}/${NS}/hits`;
+        const uUrl = `${apiBase}/${isNewUniq ? 'hit' : 'get'}/${NS}/unique`;
+        const [hr, ur] = await Promise.all([
+          fetchT(hUrl, {cache:'no-store'}, 5000),
+          fetchT(uUrl, {cache:'no-store'}, 5000).catch(()=>null)
+        ]);
+        if(hr && hr.ok){
+          const hj = await hr.json();
+          const uj = (ur && ur.ok) ? await ur.json().catch(()=>null) : null;
+          const hits = Math.max(1, +(hj?.value || 1));
+          const uniq = Math.max(1, +(uj?.value || hits));
+          try{ localStorage.setItem(CACHE_KEY, JSON.stringify({u:uniq, h:hits})); }catch(_e){}
+          renderBadge(uniq, hits);
+          return;
+        }
+      }
+    }catch(_e){}
+  }
+
+  // Fallback local caso o navegador/bloqueador impeça conexão com as APIs externas de contagem
+  if(isNewSession) cached.h = (cached.h || 0) + 1;
+  if(isNewUniq) cached.u = (cached.u || 0) + 1;
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); }catch(_e){}
+  renderBadge(cached.u, cached.h);
+}
+
 (function init(){
   attachPwaManifest();
   let savedTheme = 'dark';
@@ -3766,6 +3856,7 @@ function attachPwaManifest(){
   applyTheme(savedTheme);
   syncVersionBadge();
   renderProtoStatus();
+  initVisitorCounter();
   fxLine(); fetchBrl(); liveTick(true);
   try{ WALLETS = JSON.parse(localStorage.getItem('defi_wallets')||'[]'); }catch(e){ WALLETS=[]; }
   WALLETS = (Array.isArray(WALLETS)?WALLETS:[]).map(w=>({addr:normAddr(w?.addr||''), name:cleanName(w?.name), on:w?.on!==false})).filter(w=>w.addr).map((w,i)=>({addr:w.addr, name:w.name||`Carteira ${i+1}`, on:w.on}));
