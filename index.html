@@ -63,6 +63,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #notifBtn{min-width:8.2em}
 #privacyBtn{min-width:8.8em}
 #themeBtn{min-width:6.8em}
+#authBtn{max-width:13em}
+#authBtn .auth-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hdr-sel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:6px 8px;color:var(--text-2);font:600 12px Inter,Segoe UI,system-ui,sans-serif;cursor:pointer}
 .hdr-sel.on{border-color:var(--accent);color:var(--text);background:var(--ghost-on)}
 .priv{transition:filter .18s ease}
@@ -180,7 +182,8 @@ details summary{cursor:pointer;color:var(--text-2)}
 .donate-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:18px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .donate-info{display:flex;align-items:center;gap:10px;min-width:0}
 .donate-info img{width:24px;height:24px;border-radius:50%;flex:none}
-.donate-title{font-weight:700;font-size:13px;color:var(--text)}
+.donate-title{font-weight:700;font-size:13px;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.donate-coffee{flex:none;color:#f59e0b}
 .donate-sub{font-size:12px;color:var(--text-2)}
 .donate-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
 .donate-addr{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font:600 12px/1.3 var(--mono);color:var(--text);word-break:break-all}
@@ -192,6 +195,38 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px 0}
 .visit-box{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text-2);font-size:11px;font-variant-numeric:tabular-nums}
 .visit-box b{color:var(--text);font-family:var(--mono)}
 .visit-dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good)}
+.auth-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(5,8,15,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.auth-backdrop[hidden]{display:none}
+.auth-modal{width:100%;max-width:410px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:12px}
+.auth-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.auth-head h2{margin:0;font-size:16px}
+.auth-close{background:transparent;border:0;color:var(--muted);padding:4px 8px;font-size:20px;line-height:1;border-radius:8px;cursor:pointer}
+.auth-close:hover{color:var(--text);background:var(--hover-bg)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+.auth-tab{background:transparent;color:var(--text-2);border:0;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.auth-tab.on{background:var(--accent-btn);color:#fff}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-field{display:flex;flex-direction:column;gap:4px}
+.auth-field label{font-size:12px;font-weight:600;color:var(--text-2)}
+.auth-field input{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font:13.5px Inter,Segoe UI,system-ui,sans-serif}
+.auth-pw-wrap{position:relative;display:flex;align-items:center}
+.auth-pw-wrap input{padding-right:40px}
+.auth-pw-eye{position:absolute;right:6px;background:transparent;border:0;color:var(--muted);padding:5px 7px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center}
+.auth-pw-eye:hover{color:var(--text);background:var(--hover-bg)}
+.auth-chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;user-select:none}
+.auth-chk input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+.auth-msg{font-size:12.5px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--panel-2)}
+.auth-msg.err{border-color:rgba(239,68,68,.55);color:var(--bad);background:rgba(239,68,68,.10)}
+.auth-msg.ok{border-color:rgba(34,197,94,.55);color:var(--good);background:rgba(34,197,94,.10)}
+.auth-msg[hidden]{display:none}
+.auth-note{font-size:11.5px;color:var(--muted);line-height:1.4;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.auth-foot{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--border)}
+.auth-profile{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.auth-profile-name{font-weight:700;font-size:15px;color:var(--text)}
+.auth-profile-sub{font-size:12px;color:var(--text-2);font-family:var(--mono)}
+.auth-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.auth-danger{border-color:rgba(239,68,68,.5)!important;color:var(--bad)!important}
+.auth-danger:hover{background:rgba(239,68,68,.12)!important}
 @media (max-width:600px){
   .tile .v,.vb .vusd{font-size:17px}
   .tiles{grid-template-columns:1fr 1fr}
@@ -306,7 +341,11 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + Uniswap + carteira</small></h1>
     </div>
     <div class="hdr-right">
-      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.3.1</span>
+      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.4.2</span>
+      <button type="button" class="ghost theme-btn" id="authBtn" title="Entrar, criar conta local ou gerenciar perfil">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="auth-lbl">Entrar</span>
+      </button>
       <label for="autoRefreshSel" class="sr-only">Intervalo de atualização automática</label>
       <select class="hdr-sel" id="autoRefreshSel" title="Atualização automática das posições">
         <option value="0">Auto: Manual</option>
@@ -329,6 +368,9 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
     </div>
   </header>
   <div class="popup-host" id="popupToastHost" aria-live="assertive"></div>
+  <div class="auth-backdrop" id="authBackdrop" hidden>
+    <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle"></div>
+  </div>
   <main>
     <div class="search">
       <label for="addr" class="sr-only">Endereço da carteira EVM ou Solana</label>
@@ -380,7 +422,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
     <div class="donate-info">
       <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png" alt="USDC" loading="lazy" referrerpolicy="no-referrer">
       <div>
-        <div class="donate-title">Apoie o desenvolvedor</div>
+        <div class="donate-title">Apoie o desenvolvedor <svg class="donate-coffee" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg></div>
         <div class="donate-sub">Doação · Endereço EVM (<b>Polygon, Base, BNB, Arbitrum, ETH</b>)</div>
       </div>
     </div>
@@ -392,7 +434,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
   </section>
   <footer>
     <div>Dados: API pública Aave v3 · API pública Morpho · API pública Venus · API pública Kamino · Uniswap v3 on-chain · Blockscout, Jupiter &amp; RPC on-chain · DefiLlama · TradingView.<br>Painel informativo: não é aconselhamento financeiro. Os dados vêm de terceiros e podem estar atrasados ou incorretos — confirme antes de tomar decisões.</div>
-    <div id="visitorWrap"><span class="visit-box" id="visitorBadge" title="Contador de visitas do Monitor DeFi"><span class="visit-dot"></span><span>Visitantes: <b id="visitorCount">…</b></span></span></div>
+    <div id="visitorWrap" hidden><span class="visit-box" id="visitorBadge" title="Contador de visitas do Monitor DeFi"><span class="visit-dot"></span><span>Visitantes: <b id="visitorCount">…</b></span></span></div>
   </footer>
 </div>
 
@@ -428,6 +470,10 @@ const sameAddr = (a,b) => (isSolAddr(a) || isSolAddr(b)) ? String(a||'').trim() 
 const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${cid===SOL_CID ? String(addr) : String(addr).toLowerCase()}` : null;
 
 /* ---------------------------------------------------------------------------
+   v2.4.2  Adiciona ícone de xícara de café ao lado de "Apoie o desenvolvedor".
+   v2.4.1  Exibe o contador de Visitantes e Acessos no rodapé somente para usuários conectados a uma conta.
+   v2.4.0  Adiciona sistema local de cadastro, login e senha salvo no navegador (com perfis separados de
+           carteiras e histórico de avisos), mantendo acesso livre sem necessidade de cadastro.
    v2.3.1  Adiciona contador de visitantes no rodapé (visitantes únicos e total de acessos).
    v2.3.0  Suporte a posições de liquidez (LP) na Uniswap v3 (Ethereum, Arbitrum, Polygon, Base, Optimism,
            BNB Chain, Avalanche e Celo): leitura on-chain de pools, faixa de preço (In-Range / Out-of-Range),
@@ -464,7 +510,7 @@ const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${c
    v2.0.0  Pacote de melhorias: limpa marcações residuais do HTML, adiciona
    v1.1.1  Versão base recebida para revisão.
    --------------------------------------------------------------------------- */
-const APP_VERSION = 'v2.3.1';
+const APP_VERSION = 'v2.4.2';
 function syncVersionBadge(){
   const el = document.getElementById('appVersion');
   if(el) el.textContent = APP_VERSION;
@@ -598,23 +644,35 @@ function playAlertTone(){
     osc.start(); osc.stop(ctx.currentTime + 0.36);
   }catch(_e){}
 }
+const AUTH_USERS_KEY = 'monitor_defi_local_users';
+const AUTH_SESSION_KEY = 'monitor_defi_local_session';
+let CURRENT_USER = null;
+function scopedKey(base){
+  return CURRENT_USER && CURRENT_USER.id ? `${base}_u_${CURRENT_USER.id}` : base;
+}
+
 const SAVED_ALERTS_KEY = 'monitor_defi_saved_alerts';
 const ALERTS_VIS_KEY = 'monitor_defi_alerts_vis';
 let SAVED_ALERTS = [];
 let ALERTS_VISIBLE = true;
-try{
-  const rawAlerts = JSON.parse(localStorage.getItem(SAVED_ALERTS_KEY) || '[]');
-  if(Array.isArray(rawAlerts)) SAVED_ALERTS = rawAlerts.slice(0, 100);
-  const visPref = localStorage.getItem(ALERTS_VIS_KEY);
-  if(visPref === '0') ALERTS_VISIBLE = false;
-}catch(_e){}
+function loadSavedAlertsState(){
+  SAVED_ALERTS = [];
+  ALERTS_VISIBLE = true;
+  try{
+    const rawAlerts = JSON.parse(localStorage.getItem(scopedKey(SAVED_ALERTS_KEY)) || '[]');
+    if(Array.isArray(rawAlerts)) SAVED_ALERTS = rawAlerts.slice(0, 100);
+    const visPref = localStorage.getItem(scopedKey(ALERTS_VIS_KEY));
+    if(visPref === '0') ALERTS_VISIBLE = false;
+  }catch(_e){}
+}
+loadSavedAlertsState();
 
 function persistSavedAlerts(){
-  try{ localStorage.setItem(SAVED_ALERTS_KEY, JSON.stringify(SAVED_ALERTS)); }catch(_e){}
+  try{ localStorage.setItem(scopedKey(SAVED_ALERTS_KEY), JSON.stringify(SAVED_ALERTS)); }catch(_e){}
 }
 function setAlertsVisible(vis){
   ALERTS_VISIBLE = !!vis;
-  try{ localStorage.setItem(ALERTS_VIS_KEY, ALERTS_VISIBLE ? '1' : '0'); }catch(_e){}
+  try{ localStorage.setItem(scopedKey(ALERTS_VIS_KEY), ALERTS_VISIBLE ? '1' : '0'); }catch(_e){}
   renderMoves();
 }
 function addSavedAlerts(items){
@@ -658,7 +716,11 @@ const MOVE_MIN_USD = 2;        // ignora variações menores (poeira, rebase de 
 const MOVE_MIN_REL = 0.0002;   // e variações menores que 0,02% do saldo anterior
 const MOVE_KEY = 'monitor_defi_snap';
 let MOVE_SNAP = null, MOVE_BUSY = false, MOVES = [], MOVE_INFO = null, LAST_LOAD_TS = 0;
-try{ MOVE_SNAP = JSON.parse(localStorage.getItem(MOVE_KEY) || 'null'); }catch(_e){}
+function loadMoveSnapState(){
+  MOVE_SNAP = null; MOVES = []; MOVE_INFO = null;
+  try{ MOVE_SNAP = JSON.parse(localStorage.getItem(scopedKey(MOVE_KEY)) || 'null'); }catch(_e){}
+}
+loadMoveSnapState();
 
 function takeMoveSnap(w){
   const e = {};
@@ -733,7 +795,7 @@ async function detectMoves(wallets){
       next[w.addr] = base;
     }
     MOVE_SNAP = next;
-    try{ localStorage.setItem(MOVE_KEY, JSON.stringify(next)); }catch(_e){}
+    try{ localStorage.setItem(scopedKey(MOVE_KEY), JSON.stringify(next)); }catch(_e){}
     MOVE_INFO = {ts:Date.now(), n:Object.values(next).reduce((a,x) => a + Object.keys(x).length, 0), first};
     events.sort((a,b) => b.usd - a.usd);
     if(events.length) notifyMoves(events); else renderMoves();
@@ -3490,7 +3552,11 @@ function renderAll(){
 }
 
 function saveWallets(){
-  try{ localStorage.setItem('defi_wallets', JSON.stringify(WALLETS)); }catch(e){}
+  try{ localStorage.setItem(scopedKey('defi_wallets'), JSON.stringify(WALLETS)); }catch(e){}
+}
+function loadWalletsState(){
+  try{ WALLETS = JSON.parse(localStorage.getItem(scopedKey('defi_wallets')) || '[]'); }catch(e){ WALLETS = []; }
+  WALLETS = (Array.isArray(WALLETS)?WALLETS:[]).map(w=>({addr:normAddr(w?.addr||''), name:cleanName(w?.name), on:w?.on!==false})).filter(w=>w.addr).map((w,i)=>({addr:w.addr, name:w.name||`Carteira ${i+1}`, on:w.on}));
 }
 function parseAddrs(s){
   return [...new Set(String(s||'').split(/[\s,;]+/).map(normAddr).filter(Boolean))];
@@ -3844,8 +3910,377 @@ async function initVisitorCounter(){
   renderBadge(cached.u, cached.h);
 }
 
+/* ---------------------------------------------------------------------------
+   Cadastro, Login e Senha locais (salvos no navegador) + Modo sem cadastro
+   --------------------------------------------------------------------------- */
+function readLocalUsers(){
+  try{
+    const list = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  }catch(_e){ return []; }
+}
+function writeLocalUsers(list){
+  try{ localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(list)); }catch(_e){}
+}
+function randomHex(bytesLen=16){
+  const arr = new Uint8Array(bytesLen);
+  if(window.crypto && window.crypto.getRandomValues){
+    window.crypto.getRandomValues(arr);
+  }else{
+    for(let i=0;i<bytesLen;i++) arr[i] = Math.floor(Math.random()*256);
+  }
+  return Array.from(arr, b => b.toString(16).padStart(2,'0')).join('');
+}
+function fallbackHashStr(str){
+  // Hash iterativo determinístico usado apenas se WebCrypto (HTTPS) estiver indisponível
+  let h1 = 0x811c9dc5, h2 = 0x01000193, h3 = 0x9e3779b9, h4 = 0x85ebca6b;
+  for(let r=0; r<256; r++){
+    for(let i=0; i<str.length; i++){
+      const c = str.charCodeAt(i) ^ (r & 0xff);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ ((c + i) & 0xff), 0x85ebca6b) >>> 0;
+      h3 = Math.imul(h3 ^ (h1 >>> 7), 0xc2b2ae35) >>> 0;
+      h4 = (h4 + ((h2 << 5) | (h2 >>> 27)) + c) >>> 0;
+    }
+  }
+  return [h1,h2,h3,h4].map(n => n.toString(16).padStart(8,'0')).join('');
+}
+async function hashPassword(password, salt){
+  const pw = String(password || '');
+  const s = String(salt || '');
+  try{
+    if(window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined'){
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode('monitor_defi:' + s), iterations:100000, hash:'SHA-256'}, keyMat, 256);
+      const hex = Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2,'0')).join('');
+      return 'pbkdf2:' + hex;
+    }
+  }catch(_e){}
+  return 'fb:' + fallbackHashStr(s + ':' + pw + ':' + s);
+}
+async function verifyPassword(password, salt, storedHash){
+  if(String(storedHash || '').startsWith('fb:')){
+    return ('fb:' + fallbackHashStr(String(salt||'') + ':' + String(password||'') + ':' + String(salt||''))) === storedHash;
+  }
+  const h = await hashPassword(password, salt);
+  return h === storedHash;
+}
+function saveAuthSession(userId, persist){
+  try{ localStorage.removeItem(AUTH_SESSION_KEY); }catch(_e){}
+  try{ sessionStorage.removeItem(AUTH_SESSION_KEY); }catch(_e){}
+  if(!userId) return;
+  try{
+    if(persist) localStorage.setItem(AUTH_SESSION_KEY, userId);
+    else sessionStorage.setItem(AUTH_SESSION_KEY, userId);
+  }catch(_e){}
+}
+function restoreAuthSession(){
+  let uid = '';
+  try{ uid = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY) || ''; }catch(_e){}
+  if(!uid){ CURRENT_USER = null; return null; }
+  const u = readLocalUsers().find(x => x && x.id === uid) || null;
+  CURRENT_USER = u;
+  if(!u) saveAuthSession(null, false);
+  return u;
+}
+function syncVisitorVisibility(){
+  const wrap = document.getElementById('visitorWrap');
+  if(wrap) wrap.hidden = !CURRENT_USER;
+}
+function renderAuthBtn(){
+  syncVisitorVisibility();
+  const btn = document.getElementById('authBtn');
+  if(!btn) return;
+  const ico = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  if(CURRENT_USER){
+    const label = CURRENT_USER.name || CURRENT_USER.login;
+    btn.classList.add('on');
+    btn.title = `Conectado como ${label} (conta local no navegador) — clique para gerenciar`;
+    btn.innerHTML = `${ico}<span class="auth-lbl">${esc(label)}</span>`;
+  }else{
+    btn.classList.remove('on');
+    btn.title = 'Entrar ou criar conta local no navegador (opcional — você pode usar sem cadastro)';
+    btn.innerHTML = `${ico}<span class="auth-lbl">Entrar</span>`;
+  }
+}
+function switchActiveProfile(autoLoad){
+  renderAuthBtn();
+  STATE = null;
+  SIM_Q = {}; SIM_ADD = {}; SW_FORM = {}; SWAPS = {};
+  LAST_ALERT_SIG = ''; LAST_ALERT_TS = 0;
+  loadSavedAlertsState();
+  loadMoveSnapState();
+  loadWalletsState();
+  renderWallets();
+  renderAll();
+  if(autoLoad && WALLETS.length) go();
+}
+function closeAuthModal(){
+  const bd = document.getElementById('authBackdrop');
+  if(bd) bd.hidden = true;
+}
+function openAuthModal(defaultTab='login'){
+  const bd = document.getElementById('authBackdrop');
+  const modal = document.getElementById('authModal');
+  if(!bd || !modal) return;
+  let tab = CURRENT_USER ? 'account' : (defaultTab === 'register' ? 'register' : 'login');
+  let delArmed = false;
+
+  const eyeSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const bindPwEyes = () => {
+    modal.querySelectorAll('.auth-pw-eye').forEach(b => {
+      b.onclick = () => {
+        const inp = b.parentElement?.querySelector('input');
+        if(!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        b.setAttribute('aria-pressed', String(inp.type === 'text'));
+      };
+    });
+  };
+  const showMsg = (txt, kind='err') => {
+    const m = modal.querySelector('#authMsg');
+    if(!m) return;
+    if(!txt){ m.hidden = true; m.textContent = ''; m.className = 'auth-msg'; return; }
+    m.hidden = false;
+    m.className = `auth-msg ${kind}`;
+    m.textContent = txt;
+  };
+
+  const renderModal = () => {
+    if(CURRENT_USER){
+      const created = CURRENT_USER.createdAt ? new Date(CURRENT_USER.createdAt).toLocaleDateString('pt-BR') : '';
+      modal.innerHTML = `
+        <div class="auth-head">
+          <h2 id="authModalTitle">Minha Conta Local</h2>
+          <button type="button" class="auth-close" id="authClose" aria-label="Fechar">×</button>
+        </div>
+        <div class="auth-profile">
+          <div class="auth-profile-name">${esc(CURRENT_USER.name || CURRENT_USER.login)}</div>
+          <div class="auth-profile-sub">${esc(CURRENT_USER.login)}${created ? ` · criada em ${esc(created)}` : ''}</div>
+          <div class="auth-stats">
+            <span class="pill">${WALLETS.length} carteira(s)</span>
+            <span class="pill">${SAVED_ALERTS.length} aviso(s) salvo(s)</span>
+            <span class="pill" style="border-color:var(--good);color:var(--good)">Salvo no navegador</span>
+          </div>
+        </div>
+        <div class="auth-msg" id="authMsg" hidden></div>
+        <details>
+          <summary><b>Alterar senha</b></summary>
+          <form class="auth-form" id="authPwForm" style="margin-top:10px">
+            <div class="auth-field">
+              <label for="curPw">Senha atual</label>
+              <div class="auth-pw-wrap"><input id="curPw" type="password" autocomplete="current-password" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
+            </div>
+            <div class="auth-field">
+              <label for="newPw">Nova senha (mín. 4 caracteres)</label>
+              <div class="auth-pw-wrap"><input id="newPw" type="password" autocomplete="new-password" minlength="4" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
+            </div>
+            <div class="auth-field">
+              <label for="newPw2">Confirmar nova senha</label>
+              <div class="auth-pw-wrap"><input id="newPw2" type="password" autocomplete="new-password" minlength="4" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
+            </div>
+            <button type="submit">Salvar nova senha</button>
+          </form>
+        </details>
+        <div class="auth-foot">
+          <button type="button" class="ghost" id="authLogout">Sair da conta (usar sem cadastro)</button>
+          <button type="button" class="ghost auth-danger" id="authDelete">${delArmed ? 'Confirmar exclusão desta conta local' : 'Excluir esta conta'}</button>
+        </div>`;
+
+      modal.querySelector('#authClose').onclick = closeAuthModal;
+      bindPwEyes();
+      modal.querySelector('#authPwForm').onsubmit = async e => {
+        e.preventDefault();
+        showMsg('');
+        const cur = modal.querySelector('#curPw').value;
+        const np1 = modal.querySelector('#newPw').value;
+        const np2 = modal.querySelector('#newPw2').value;
+        if(np1.length < 4){ showMsg('A nova senha deve ter pelo menos 4 caracteres.'); return; }
+        if(np1 !== np2){ showMsg('A confirmação da nova senha não confere.'); return; }
+        const ok = await verifyPassword(cur, CURRENT_USER.salt, CURRENT_USER.hash);
+        if(!ok){ showMsg('Senha atual incorreta.'); return; }
+        const users = readLocalUsers();
+        const idx = users.findIndex(x => x.id === CURRENT_USER.id);
+        if(idx === -1){ showMsg('Conta não encontrada.'); return; }
+        const newSalt = randomHex(16);
+        const newHash = await hashPassword(np1, newSalt);
+        users[idx].salt = newSalt;
+        users[idx].hash = newHash;
+        writeLocalUsers(users);
+        CURRENT_USER = users[idx];
+        modal.querySelector('#authPwForm').reset();
+        showMsg('Senha alterada com sucesso!', 'ok');
+      };
+      modal.querySelector('#authLogout').onclick = () => {
+        CURRENT_USER = null;
+        saveAuthSession(null, false);
+        closeAuthModal();
+        switchActiveProfile(true);
+        setStatus('Você saiu da conta e está usando o modo livre (sem cadastro).');
+      };
+      modal.querySelector('#authDelete').onclick = () => {
+        if(!delArmed){
+          delArmed = true;
+          renderModal();
+          showMsg('Clique novamente em "Confirmar exclusão" para apagar esta conta e as carteiras vinculadas a ela.', 'err');
+          return;
+        }
+        const uid = CURRENT_USER.id;
+        const users = readLocalUsers().filter(x => x.id !== uid);
+        writeLocalUsers(users);
+        for(const base of ['defi_wallets', SAVED_ALERTS_KEY, ALERTS_VIS_KEY, MOVE_KEY]){
+          try{ localStorage.removeItem(`${base}_u_${uid}`); }catch(_e){}
+        }
+        CURRENT_USER = null;
+        saveAuthSession(null, false);
+        closeAuthModal();
+        switchActiveProfile(true);
+        setStatus('Conta local excluída deste navegador.');
+      };
+      return;
+    }
+
+    const guestCount = WALLETS.length;
+    modal.innerHTML = `
+      <div class="auth-head">
+        <h2 id="authModalTitle">${tab === 'login' ? 'Entrar na Conta' : 'Criar Conta Local'}</h2>
+        <button type="button" class="auth-close" id="authClose" aria-label="Fechar">×</button>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab ${tab==='login'?'on':''}" data-t="login" role="tab" aria-selected="${tab==='login'}">Entrar</button>
+        <button type="button" class="auth-tab ${tab==='register'?'on':''}" data-t="register" role="tab" aria-selected="${tab==='register'}">Criar conta</button>
+      </div>
+      <div class="auth-msg" id="authMsg" hidden></div>
+      ${tab === 'login' ? `
+        <form class="auth-form" id="authLoginForm">
+          <div class="auth-field">
+            <label for="authLoginUser">Usuário ou E-mail</label>
+            <input id="authLoginUser" type="text" placeholder="ex: joao ou joao@email.com" autocomplete="username" required>
+          </div>
+          <div class="auth-field">
+            <label for="authLoginPw">Senha</label>
+            <div class="auth-pw-wrap"><input id="authLoginPw" type="password" placeholder="Digite sua senha" autocomplete="current-password" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
+          </div>
+          <label class="auth-chk"><input id="authKeep" type="checkbox" checked> Manter conectado neste navegador</label>
+          <button type="submit">Entrar</button>
+        </form>
+      ` : `
+        <form class="auth-form" id="authRegForm">
+          <div class="auth-field">
+            <label for="authRegName">Nome (opcional)</label>
+            <input id="authRegName" type="text" placeholder="Como prefere ser chamado" maxlength="24" autocomplete="name">
+          </div>
+          <div class="auth-field">
+            <label for="authRegUser">Usuário ou E-mail</label>
+            <input id="authRegUser" type="text" placeholder="ex: joao ou joao@email.com" maxlength="64" autocomplete="username" required>
+          </div>
+          <div class="auth-field">
+            <label for="authRegPw">Senha (mín. 4 caracteres)</label>
+            <div class="auth-pw-wrap"><input id="authRegPw" type="password" placeholder="Crie uma senha" autocomplete="new-password" minlength="4" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
+          </div>
+          <div class="auth-field">
+            <label for="authRegPw2">Confirmar senha</label>
+            <div class="auth-pw-wrap"><input id="authRegPw2" type="password" placeholder="Repita a senha" autocomplete="new-password" minlength="4" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
+          </div>
+          ${guestCount ? `<label class="auth-chk"><input id="authImportGuest" type="checkbox" checked> Trazer as ${guestCount} carteira(s) atuais para esta conta</label>` : ''}
+          <label class="auth-chk"><input id="authRegKeep" type="checkbox" checked> Manter conectado neste navegador</label>
+          <button type="submit">Cadastrar e entrar</button>
+        </form>
+      `}
+      <div class="auth-note">Os cadastros, senhas (criptografadas) e carteiras ficam salvos <b>localmente apenas neste navegador</b>. Você também pode usar normalmente sem criar conta.</div>
+      <div class="auth-foot">
+        <button type="button" class="ghost" id="authGuestBtn">Continuar sem cadastro</button>
+      </div>`;
+
+    modal.querySelector('#authClose').onclick = closeAuthModal;
+    modal.querySelector('#authGuestBtn').onclick = closeAuthModal;
+    modal.querySelectorAll('.auth-tab').forEach(b => {
+      b.onclick = () => { tab = b.dataset.t; renderModal(); };
+    });
+    bindPwEyes();
+
+    const loginForm = modal.querySelector('#authLoginForm');
+    if(loginForm){
+      loginForm.onsubmit = async e => {
+        e.preventDefault();
+        showMsg('');
+        const login = String(modal.querySelector('#authLoginUser').value || '').trim().toLowerCase();
+        const pw = String(modal.querySelector('#authLoginPw').value || '');
+        const keep = !!modal.querySelector('#authKeep')?.checked;
+        if(!login || !pw){ showMsg('Preencha usuário/e-mail e senha.'); return; }
+        const u = readLocalUsers().find(x => x.login === login);
+        if(!u){ showMsg('Usuário não encontrado neste navegador. Clique em "Criar conta" para se cadastrar.'); return; }
+        const ok = await verifyPassword(pw, u.salt, u.hash);
+        if(!ok){ showMsg('Senha incorreta.'); return; }
+        CURRENT_USER = u;
+        saveAuthSession(u.id, keep);
+        closeAuthModal();
+        switchActiveProfile(true);
+        setStatus(`Bem-vindo(a), ${u.name || u.login}!`);
+      };
+    }
+
+    const regForm = modal.querySelector('#authRegForm');
+    if(regForm){
+      regForm.onsubmit = async e => {
+        e.preventDefault();
+        showMsg('');
+        const name = cleanName(modal.querySelector('#authRegName').value || '');
+        const login = String(modal.querySelector('#authRegUser').value || '').trim().toLowerCase();
+        const pw = String(modal.querySelector('#authRegPw').value || '');
+        const pw2 = String(modal.querySelector('#authRegPw2').value || '');
+        const keep = !!modal.querySelector('#authRegKeep')?.checked;
+        const importGuest = !!modal.querySelector('#authImportGuest')?.checked;
+        if(login.length < 3){ showMsg('Informe um usuário ou e-mail com pelo menos 3 caracteres.'); return; }
+        if(pw.length < 4){ showMsg('A senha deve ter pelo menos 4 caracteres.'); return; }
+        if(pw !== pw2){ showMsg('As senhas digitadas não conferem.'); return; }
+        const users = readLocalUsers();
+        if(users.some(x => x.login === login)){ showMsg('Já existe uma conta cadastrada com este usuário/e-mail neste navegador.'); return; }
+        const guestWallets = importGuest ? WALLETS.map(w => ({...w})) : [];
+        const salt = randomHex(16);
+        const hash = await hashPassword(pw, salt);
+        const newUser = {
+          id: 'u' + Date.now().toString(36) + randomHex(4),
+          name: name || login.split('@')[0].slice(0, 24),
+          login,
+          salt,
+          hash,
+          createdAt: Date.now()
+        };
+        users.push(newUser);
+        writeLocalUsers(users);
+        CURRENT_USER = newUser;
+        saveAuthSession(newUser.id, keep);
+        if(guestWallets.length){
+          try{ localStorage.setItem(scopedKey('defi_wallets'), JSON.stringify(guestWallets)); }catch(_e){}
+        }
+        closeAuthModal();
+        switchActiveProfile(true);
+        setStatus(`Conta criada localmente! Bem-vindo(a), ${newUser.name}.`);
+      };
+    }
+  };
+
+  renderModal();
+  bd.hidden = false;
+  setTimeout(() => { modal.querySelector('input')?.focus(); }, 30);
+}
+
+const authBtnEl = document.getElementById('authBtn');
+if(authBtnEl) authBtnEl.onclick = () => openAuthModal('login');
+const authBackdropEl = document.getElementById('authBackdrop');
+if(authBackdropEl) authBackdropEl.onclick = e => { if(e.target === authBackdropEl) closeAuthModal(); };
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && authBackdropEl && !authBackdropEl.hidden) closeAuthModal();
+});
+
 (function init(){
   attachPwaManifest();
+  restoreAuthSession();
+  loadSavedAlertsState();
+  loadMoveSnapState();
+  renderAuthBtn();
   let savedTheme = 'dark';
   try{
     savedTheme = localStorage.getItem('monitor_defi_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
@@ -3858,8 +4293,7 @@ async function initVisitorCounter(){
   renderProtoStatus();
   initVisitorCounter();
   fxLine(); fetchBrl(); liveTick(true);
-  try{ WALLETS = JSON.parse(localStorage.getItem('defi_wallets')||'[]'); }catch(e){ WALLETS=[]; }
-  WALLETS = (Array.isArray(WALLETS)?WALLETS:[]).map(w=>({addr:normAddr(w?.addr||''), name:cleanName(w?.name), on:w?.on!==false})).filter(w=>w.addr).map((w,i)=>({addr:w.addr, name:w.name||`Carteira ${i+1}`, on:w.on}));
+  loadWalletsState();
   const fromLink = walletsFromHash(location.hash); if(fromLink) WALLETS = fromLink;
   const clearHash = () => { if(/[#&]w=/.test(location.hash)) try{ history.replaceState(null,'', location.pathname + location.search); }catch(e){} };
   clearHash();
