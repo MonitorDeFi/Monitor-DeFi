@@ -341,7 +341,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + Uniswap + carteira</small></h1>
     </div>
     <div class="hdr-right">
-      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.4.2</span>
+      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.4.3</span>
       <button type="button" class="ghost theme-btn" id="authBtn" title="Entrar, criar conta local ou gerenciar perfil">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span class="auth-lbl">Entrar</span>
@@ -383,8 +383,8 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <div class="proto-pills" id="protoStatus"></div>
       <div class="wtools">
         <span class="hint" id="lastUpdate"></span>
-        <button type="button" class="ghost" id="exportW" title="Exportar lista de carteiras em JSON">Exportar JSON</button>
-        <button type="button" class="ghost" id="importW" title="Importar lista de carteiras de um arquivo JSON">Importar JSON</button>
+        <button type="button" class="ghost" id="exportW" title="Exportar backup de carteiras e Histórico de Avisos em JSON">Exportar JSON</button>
+        <button type="button" class="ghost" id="importW" title="Importar backup de carteiras e Histórico de Avisos de um arquivo JSON">Importar JSON</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
     </div>
@@ -470,6 +470,7 @@ const sameAddr = (a,b) => (isSolAddr(a) || isSolAddr(b)) ? String(a||'').trim() 
 const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${cid===SOL_CID ? String(addr) : String(addr).toLowerCase()}` : null;
 
 /* ---------------------------------------------------------------------------
+   v2.4.3  Inclui o Histórico de Avisos (avisos salvos) no backup Exportar/Importar JSON e na migração ao criar conta.
    v2.4.2  Adiciona ícone de xícara de café ao lado de "Apoie o desenvolvedor".
    v2.4.1  Exibe o contador de Visitantes e Acessos no rodapé somente para usuários conectados a uma conta.
    v2.4.0  Adiciona sistema local de cadastro, login e senha salvo no navegador (com perfis separados de
@@ -510,7 +511,7 @@ const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${c
    v2.0.0  Pacote de melhorias: limpa marcações residuais do HTML, adiciona
    v1.1.1  Versão base recebida para revisão.
    --------------------------------------------------------------------------- */
-const APP_VERSION = 'v2.4.2';
+const APP_VERSION = 'v2.4.3';
 function syncVersionBadge(){
   const el = document.getElementById('appVersion');
   if(el) el.textContent = APP_VERSION;
@@ -3626,19 +3627,56 @@ function renderWallets(){
   box.querySelectorAll('.wdel').forEach(b=>b.onclick=()=>{ WALLETS = WALLETS.filter(x=>x.addr!==b.dataset.a); saveWallets(); renderAll(); });
 }
 
+function sanitizeSavedAlert(item, idx){
+  if(!item || typeof item !== 'object') return null;
+  const dir = item.dir === 'hf' || item.dir === 'in' || item.dir === 'out' ? item.dir : '';
+  if(!dir) return null;
+  const ts = Number.isFinite(Number(item.ts)) && Number(item.ts) > 0 ? Math.floor(Number(item.ts)) : Date.now();
+  const id = typeof item.id === 'string' && item.id.trim()
+    ? item.id.trim().slice(0, 80)
+    : `${ts}-${idx}-${Math.random().toString(36).slice(2,7)}`;
+  if(dir === 'hf'){
+    const label = String(item.label || '').slice(0, 140);
+    const text = String(item.text || label || 'Alerta crítico').slice(0, 320);
+    return {id, ts, dir, label, text};
+  }
+  const sym = String(item.sym || '').trim().slice(0, 24);
+  const amt = Number.isFinite(Number(item.amt)) ? Math.abs(Number(item.amt)) : 0;
+  const usd = Number.isFinite(Number(item.usd)) ? Math.abs(Number(item.usd)) : 0;
+  if(!sym && !amt) return null;
+  const addr = normAddr(item.addr || '') || '';
+  const cidNum = Number(item.cid);
+  const cid = Number.isFinite(cidNum) ? cidNum : String(item.cid || '').slice(0, 24);
+  return {id, ts, dir, addr, sym, cid, amt, usd};
+}
+
+function alertDedupKey(m){
+  return m.dir === 'hf'
+    ? `${m.ts}|hf|${m.text || m.label || ''}`
+    : `${m.ts}|${m.dir}|${m.addr || ''}|${m.sym || ''}|${m.cid ?? ''}|${m.amt}`;
+}
+
 function exportWalletsJson(){
-  if(!WALLETS.length){ setStatus('Nenhuma carteira para exportar.'); return; }
+  if(!WALLETS.length && !SAVED_ALERTS.length){ setStatus('Nenhuma carteira ou aviso para exportar.'); return; }
   try{
-    const blob = new Blob([JSON.stringify({app:'Monitor DeFi', version:APP_VERSION, exportedAt:new Date().toISOString(), wallets:WALLETS}, null, 2)], {type:'application/json'});
+    const payload = {
+      app: 'Monitor DeFi',
+      version: APP_VERSION,
+      exportedAt: new Date().toISOString(),
+      wallets: WALLETS,
+      savedAlerts: SAVED_ALERTS,
+      alertsVisible: ALERTS_VISIBLE
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'monitor-defi-carteiras.json';
+    a.download = 'monitor-defi-backup.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 1000);
-    setStatus(`${WALLETS.length} carteira(s) exportada(s) em JSON.`);
+    setStatus(`Backup JSON exportado (${WALLETS.length} carteira(s) e ${SAVED_ALERTS.length} aviso(s) salvo(s)).`);
   }catch(_e){ setStatus('Não foi possível exportar o arquivo JSON.'); }
 }
 
@@ -3649,10 +3687,13 @@ function importWalletsJson(file){
     try{
       const parsed = JSON.parse(String(reader.result || ''));
       const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.wallets) ? parsed.wallets : []);
-      let added = 0;
+      const rawAlerts = Array.isArray(parsed?.savedAlerts) ? parsed.savedAlerts
+        : (Array.isArray(parsed?.alerts) ? parsed.alerts : []);
+      let added = 0, validWallets = 0;
       for(const item of list){
         const addr = normAddr(item?.addr || item || '');
         if(!addr) continue;
+        validWallets++;
         const ex = WALLETS.find(w=>w.addr===addr);
         const nm = cleanName(item?.name || '');
         if(ex){
@@ -3663,11 +3704,43 @@ function importWalletsJson(file){
           added++;
         }
       }
-      if(!added && !list.length){ setStatus('Arquivo JSON sem endereços EVM ou Solana válidos.'); return; }
-      saveWallets();
-      renderWallets();
-      setStatus(`Importação concluída (${added} nova(s) carteira(s)). Carregando…`);
-      go();
+      let addedAlerts = 0, validAlerts = 0;
+      if(rawAlerts.length){
+        const seenIds = new Set(SAVED_ALERTS.map(x => x.id));
+        const seenKeys = new Set(SAVED_ALERTS.map(alertDedupKey));
+        const merged = SAVED_ALERTS.slice();
+        rawAlerts.forEach((raw, idx) => {
+          const clean = sanitizeSavedAlert(raw, idx);
+          if(!clean) return;
+          validAlerts++;
+          const k = alertDedupKey(clean);
+          if(seenIds.has(clean.id) || seenKeys.has(k)) return;
+          seenIds.add(clean.id);
+          seenKeys.add(k);
+          merged.push(clean);
+          addedAlerts++;
+        });
+        if(addedAlerts > 0){
+          merged.sort((a,b) => (b.ts || 0) - (a.ts || 0));
+          SAVED_ALERTS = merged.slice(0, 100);
+          persistSavedAlerts();
+        }
+      }
+      if(typeof parsed?.alertsVisible === 'boolean' && (validAlerts > 0 || SAVED_ALERTS.length > 0)){
+        ALERTS_VISIBLE = parsed.alertsVisible;
+        try{ localStorage.setItem(scopedKey(ALERTS_VIS_KEY), ALERTS_VISIBLE ? '1' : '0'); }catch(_e){}
+      }
+      if(!validWallets && !validAlerts){ setStatus('Arquivo JSON sem carteiras ou avisos válidos.'); return; }
+      if(validWallets){
+        saveWallets();
+        renderWallets();
+      }
+      renderMoves();
+      const parts = [];
+      if(validWallets) parts.push(`${added} nova(s) carteira(s)`);
+      if(validAlerts) parts.push(`${addedAlerts} aviso(s) restaurado(s)`);
+      setStatus(`Importação concluída (${parts.join(' e ')}).${validWallets ? ' Carregando…' : ''}`);
+      if(validWallets) go();
     }catch(_e){ setStatus('Arquivo JSON inválido.'); }
   };
   reader.readAsText(file);
@@ -4142,6 +4215,10 @@ function openAuthModal(defaultTab='login'){
     }
 
     const guestCount = WALLETS.length;
+    const guestAlertsCount = SAVED_ALERTS.length;
+    const guestParts = [];
+    if(guestCount) guestParts.push(`${guestCount} carteira(s)`);
+    if(guestAlertsCount) guestParts.push(`${guestAlertsCount} aviso(s)`);
     modal.innerHTML = `
       <div class="auth-head">
         <h2 id="authModalTitle">${tab === 'login' ? 'Entrar na Conta' : 'Criar Conta Local'}</h2>
@@ -4183,7 +4260,7 @@ function openAuthModal(defaultTab='login'){
             <label for="authRegPw2">Confirmar senha</label>
             <div class="auth-pw-wrap"><input id="authRegPw2" type="password" placeholder="Repita a senha" autocomplete="new-password" minlength="4" required><button type="button" class="auth-pw-eye" aria-label="Mostrar senha">${eyeSvg}</button></div>
           </div>
-          ${guestCount ? `<label class="auth-chk"><input id="authImportGuest" type="checkbox" checked> Trazer as ${guestCount} carteira(s) atuais para esta conta</label>` : ''}
+          ${guestParts.length ? `<label class="auth-chk"><input id="authImportGuest" type="checkbox" checked> Trazer os dados atuais (${guestParts.join(' e ')}) para esta conta</label>` : ''}
           <label class="auth-chk"><input id="authRegKeep" type="checkbox" checked> Manter conectado neste navegador</label>
           <button type="submit">Cadastrar e entrar</button>
         </form>
@@ -4238,6 +4315,8 @@ function openAuthModal(defaultTab='login'){
         const users = readLocalUsers();
         if(users.some(x => x.login === login)){ showMsg('Já existe uma conta cadastrada com este usuário/e-mail neste navegador.'); return; }
         const guestWallets = importGuest ? WALLETS.map(w => ({...w})) : [];
+        const guestAlerts = importGuest ? SAVED_ALERTS.map(a => ({...a})) : [];
+        const guestAlertsVis = ALERTS_VISIBLE;
         const salt = randomHex(16);
         const hash = await hashPassword(pw, salt);
         const newUser = {
@@ -4254,6 +4333,12 @@ function openAuthModal(defaultTab='login'){
         saveAuthSession(newUser.id, keep);
         if(guestWallets.length){
           try{ localStorage.setItem(scopedKey('defi_wallets'), JSON.stringify(guestWallets)); }catch(_e){}
+        }
+        if(guestAlerts.length){
+          try{
+            localStorage.setItem(scopedKey(SAVED_ALERTS_KEY), JSON.stringify(guestAlerts));
+            localStorage.setItem(scopedKey(ALERTS_VIS_KEY), guestAlertsVis ? '1' : '0');
+          }catch(_e){}
         }
         closeAuthModal();
         switchActiveProfile(true);
