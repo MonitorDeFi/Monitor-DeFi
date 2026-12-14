@@ -341,7 +341,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + Uniswap + carteira</small></h1>
     </div>
     <div class="hdr-right">
-      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.4.3</span>
+      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.4.4</span>
       <button type="button" class="ghost theme-btn" id="authBtn" title="Entrar, criar conta local ou gerenciar perfil">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span class="auth-lbl">Entrar</span>
@@ -470,6 +470,7 @@ const sameAddr = (a,b) => (isSolAddr(a) || isSolAddr(b)) ? String(a||'').trim() 
 const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${cid===SOL_CID ? String(addr) : String(addr).toLowerCase()}` : null;
 
 /* ---------------------------------------------------------------------------
+   v2.4.4  Ao ativar Alertas no modo "Auto: Manual", altera automaticamente para "Auto: 1 min".
    v2.4.3  Inclui o Histórico de Avisos (avisos salvos) no backup Exportar/Importar JSON e na migração ao criar conta.
    v2.4.2  Adiciona ícone de xícara de café ao lado de "Apoie o desenvolvedor".
    v2.4.1  Exibe o contador de Visitantes e Acessos no rodapé somente para usuários conectados a uma conta.
@@ -511,7 +512,7 @@ const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${c
    v2.0.0  Pacote de melhorias: limpa marcações residuais do HTML, adiciona
    v1.1.1  Versão base recebida para revisão.
    --------------------------------------------------------------------------- */
-const APP_VERSION = 'v2.4.3';
+const APP_VERSION = 'v2.4.4';
 function syncVersionBadge(){
   const el = document.getElementById('appVersion');
   if(el) el.textContent = APP_VERSION;
@@ -623,7 +624,7 @@ function applyNotif(on, requestPerm){
     }
   }
   try{ localStorage.setItem('monitor_defi_notif', NOTIF_ON ? '1' : '0'); }catch(e){}
-  if(NOTIF_ON && requestPerm && AUTO_MIN === 0) applyAutoRefresh(5);   // alerta de movimentação precisa verificar sozinho
+  if(NOTIF_ON && requestPerm && AUTO_MIN === 0) applyAutoRefresh(1);   // alerta de movimentação precisa verificar sozinho
   renderMoves();
   if(NOTIF_ON && requestPerm && STATE){
     LAST_ALERT_SIG = ''; LAST_ALERT_TS = 0;
