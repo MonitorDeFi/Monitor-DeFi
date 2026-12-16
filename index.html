@@ -84,6 +84,39 @@ body.privacy .priv{filter:blur(7px);user-select:none}
 .hf-target-btn{padding:3px 8px;font-size:11px;border-radius:7px}
 .hf-target-res{color:var(--text-2);font-variant-numeric:tabular-nums}
 .hf-target-res b{color:var(--text)}
+.hf-sim{margin:8px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;gap:9px;font-size:12px}
+.hf-sim.collapsed{padding:8px 12px;gap:0}
+.hf-sim-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hf-sim-head-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.hf-sim-head-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hf-sim-head b{font-size:12.5px;color:var(--text)}
+.hf-sim-tgl{display:inline-flex;align-items:center;gap:5px}
+.hf-sim-body{display:flex;flex-direction:column;gap:9px}
+.hf-sim-body[hidden]{display:none}
+.hf-sim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hf-sim-box{background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hf-sim-lbl{font-size:11.5px;font-weight:700;color:var(--text-2);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hf-sim-lbl.add{color:var(--good)}
+.hf-sim-lbl.pay{color:var(--accent)}
+.hf-sim-lbl.bor{color:var(--warn)}
+.hf-sim-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.hf-sim-sel{flex:1 1 96px;min-width:0;max-width:48%;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:var(--text);font:600 12.5px Inter,Segoe UI,sans-serif}
+.hf-sim-inp-wrap{flex:1 1 118px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:0 6px 0 8px}
+.hf-sim-inp-wrap:focus-within{border-color:var(--accent)}
+.hf-sim-inp-wrap>span{color:var(--muted);font:600 11.5px var(--mono);user-select:none}
+.hf-sim-inp{width:100%;min-width:0;background:transparent;border:0;outline:0;padding:6px 2px;color:var(--text);font:600 13px var(--mono);text-align:right}
+.hf-sim-max{padding:3px 7px;font-size:11px;border-radius:6px;flex:none}
+.hf-sim-sub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:16px}
+.hf-sim-res{padding:8px 10px;border-radius:9px;border:1px dashed var(--border);background:var(--panel-2);display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.hf-sim-res.on{border-style:solid;border-color:rgba(57,135,229,.45);background:rgba(57,135,229,.07)}
+.hf-sim-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.hf-sim-arr{color:var(--muted);font-weight:700}
+.hf-sim-new b{font-size:16px}
+.hf-sim-meta{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.hf-sim-meta b{color:var(--text)}
+@media (max-width:960px){
+  .hf-sim-grid{grid-template-columns:1fr}
+}
 .wchip .wn{font-weight:600;cursor:pointer;border-bottom:1px dashed transparent;padding:1px 2px;border-radius:4px}
 .wchip .wn:hover{border-bottom-color:var(--accent);color:var(--accent)}
 .wchip .wn-edit{width:120px;background:var(--panel-2);border:1px solid var(--accent);border-radius:6px;padding:3px 6px;color:var(--text);font:600 12px Inter,Segoe UI,sans-serif}
@@ -295,15 +328,15 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
 @media (pointer:coarse){
   button{min-height:44px}
   .wchip{min-height:44px}
-  .hdr-sel,.ctrl select,.swap select{min-height:44px}
-  .ctrl input,.swap input{min-height:44px}
+  .hdr-sel,.ctrl select,.swap select,.hf-sim-sel{min-height:44px}
+  .ctrl input,.swap input,.hf-sim-inp{min-height:44px}
   .wchip input[type=checkbox]{width:24px;height:24px;margin:10px}
   .wchip .wdel,.wchip .wcopy,.undo{min-width:44px}
   .tvbox.locked .tvlock{display:flex;position:absolute;top:10px;left:0;width:100%;height:calc(100% - 10px);align-items:center;justify-content:center;border-radius:10px;background:rgba(11,15,23,.55);color:#fff;font-size:14px}
   .tvbox:not(.locked)+.tvunlock{display:inline-flex;align-items:center;margin-top:8px}
 }
 @media (max-width:600px){
-  .search input,.ctrl input,.ctrl select,.swap input,.swap select,.hdr-sel,.wchip .wn-edit{font-size:16px}
+  .search input,.ctrl input,.ctrl select,.swap input,.swap select,.hf-sim-inp,.hf-sim-sel,.hdr-sel,.wchip .wn-edit{font-size:16px}
   .wchip .wn-edit{width:140px}
 }
 </style>
@@ -341,7 +374,7 @@ input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--acc
       <h1 class="brand-title">Monitor DeFi<br><small>Aave + Morpho + Venus + Kamino + Uniswap + carteira</small></h1>
     </div>
     <div class="hdr-right">
-      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.4.4</span>
+      <span class="ver-badge" id="appVersion" title="Versão atual da aplicação">v2.5.1</span>
       <button type="button" class="ghost theme-btn" id="authBtn" title="Entrar, criar conta local ou gerenciar perfil">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span class="auth-lbl">Entrar</span>
@@ -470,6 +503,9 @@ const sameAddr = (a,b) => (isSolAddr(a) || isSolAddr(b)) ? String(a||'').trim() 
 const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${cid===SOL_CID ? String(addr) : String(addr).toLowerCase()}` : null;
 
 /* ---------------------------------------------------------------------------
+   v2.5.1  Adiciona simulação de Pegar Emprestado e botão Ocultar/Mostrar no simulador de HF em Posições.
+   v2.5.0  Adiciona simulador interativo de HF na seção Posições com campos para Adicionar Colateral
+           (por ativo e valor em USD) e Pagar Dívida (em USD), exibindo o novo HF em tempo real.
    v2.4.4  Ao ativar Alertas no modo "Auto: Manual", altera automaticamente para "Auto: 1 min".
    v2.4.3  Inclui o Histórico de Avisos (avisos salvos) no backup Exportar/Importar JSON e na migração ao criar conta.
    v2.4.2  Adiciona ícone de xícara de café ao lado de "Apoie o desenvolvedor".
@@ -512,7 +548,7 @@ const pcoin = (cid, addr) => LLAMA_CHAIN[cid] && addr ? `${LLAMA_CHAIN[cid]}:${c
    v2.0.0  Pacote de melhorias: limpa marcações residuais do HTML, adiciona
    v1.1.1  Versão base recebida para revisão.
    --------------------------------------------------------------------------- */
-const APP_VERSION = 'v2.4.4';
+const APP_VERSION = 'v2.5.1';
 function syncVersionBadge(){
   const el = document.getElementById('appVersion');
   if(el) el.textContent = APP_VERSION;
@@ -2838,7 +2874,23 @@ function netApy(sups, bors){
 const supItems = ms => ms.map(s=>({usd:rowUsd(s), apy:+s.apy.value}));
 const borItems = mb => mb.map(b=>({usd:rowUsd(b), apy:+b.apy.value}));
 
-let SIM_DELTA = {}, TILE_BASE = null, SIM_Q = {}, SIM_ADD = {}, SW_FORM = {}, SWAPS = {}, LIQ = {};
+let SIM_DELTA = {}, TILE_BASE = null, SIM_Q = {}, SIM_ADD = {}, SW_FORM = {}, SWAPS = {}, LIQ = {}, HF_SIM = {};
+const HF_SIM_VIS_KEY = 'monitor_defi_hf_sim_vis';
+function isHfSimDefaultHidden(){
+  try{ return localStorage.getItem(scopedKey(HF_SIM_VIS_KEY)) === '0'; }catch(_e){ return false; }
+}
+function parseUsdInput(raw){
+  const s = String(raw || '').replace(/[^\d.,]/g, '').trim();
+  if(!s) return 0;
+  let norm = s;
+  if(s.includes('.') && s.includes(',')){
+    norm = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  }else if(s.includes(',')){
+    norm = s.replace(',', '.');
+  }
+  const v = parseFloat(norm);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
 
 function updateTiles(){
   const el = $('#tiles'); if(!el || !TILE_BASE) return;
@@ -3265,7 +3317,143 @@ function setupSim(c,i){
       <span class="sw-prev hint"></span><button class="sw-go">Aplicar</button><button class="ghost sw-x">Cancelar</button></div></td></tr>` : ''}`;
   el.innerHTML = `<div class="row"><b>Posições</b></div>
     <div id="hft${i}"></div>
+    <div id="hfSim${i}"></div>
     <div class="tblwrap"><table class="simtbl"><caption class="sr-only">Posições e simulação</caption><thead><tr><th scope="col">Ativo</th><th scope="col"><span class="sr-only">Tipo</span></th><th scope="col">Quantidade</th><th scope="col">Preço</th><th scope="col">USD</th><th scope="col">APY</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead><tbody>${items.map(qRow).join('')}</tbody></table></div>`;
+  const simSt = HF_SIM[ck] || (HF_SIM[ck] = {collKey:'', addUsd:'', repayKey:'', repayUsd:'', borKey:'', borUsd:'', hidden:isHfSimDefaultHidden()});
+  if(typeof simSt.borKey !== 'string') simSt.borKey = '';
+  if(typeof simSt.borUsd !== 'string') simSt.borUsd = '';
+  if(typeof simSt.hidden !== 'boolean') simSt.hidden = isHfSimDefaultHidden();
+  const collOpts = [];
+  const seenCollAddr = new Set();
+  for(const x of [...coll()].sort((a,b)=>usd(b)-usd(a))){
+    const ak = String(x.cur?.address || x.sym).toLowerCase();
+    if(seenCollAddr.has(ak)) continue;
+    seenCollAddr.add(ak);
+    collOpts.push({key:ak, sym:x.sym, addr:x.cur?.address||'', price:x.price, lt:x.lt, ltv:x.ltv||0, g:x.g, existing:true});
+  }
+  const extraColl = (m.reserves||[])
+    .filter(r => {
+      const a = r.underlyingToken?.address;
+      if(!a) return false;
+      const ak = String(a).toLowerCase();
+      return !seenCollAddr.has(ak) && ltOf(m, a) > 0 && +r.usdExchangeRate > 0;
+    })
+    .map(r => {
+      const a = r.underlyingToken.address, sym = r.underlyingToken.symbol;
+      const p = effPrice(sym, r.usdExchangeRate);
+      return {key:String(a).toLowerCase(), sym, addr:a, price:p, lt:ltOf(m, a), ltv:ltvOf(m, a), g:priceGroup(sym, p), existing:false};
+    })
+    .sort((a,b)=>a.sym.localeCompare(b.sym));
+  collOpts.push(...extraColl);
+  if(!collOpts.length){
+    const fbLt = +(m.userState?.currentLiquidationThreshold?.value || m.lltv || 0.75);
+    const fbLtv = +(m.userState?.ltv?.value || m.lltv || 0.7);
+    const firstSup = items.find(x=>x.kind==='s');
+    collOpts.push({key:'default', sym:firstSup ? firstSup.sym : 'Colateral', addr:firstSup?.cur?.address||'', price:firstSup?.price||0, lt:fbLt>0?fbLt:0.75, ltv:fbLtv>0?fbLtv:0.7, g:firstSup?.g||null, existing:!!firstSup});
+  }
+  if(!collOpts.some(o=>o.key===simSt.collKey)) simSt.collKey = collOpts[0].key;
+
+  const activeDebts = [...debts()].filter(d => d.q > 0).sort((a,b)=>usd(b)-usd(a));
+  const debtOpts = [];
+  if(activeDebts.length > 1){
+    debtOpts.push({key:'__all__', sym:'Todas as dívidas', addr:'', price:0, item:null, g:null});
+  }
+  for(const d of activeDebts){
+    debtOpts.push({key:d.key, sym:d.sym, addr:d.cur?.address||'', price:d.price, item:d, g:d.g});
+  }
+  if(!debtOpts.length){
+    debtOpts.push({key:'__all__', sym:'Sem dívida ativa', addr:'', price:0, item:null, g:null});
+  }
+  if(!debtOpts.some(o=>o.key===simSt.repayKey)) simSt.repayKey = debtOpts[0].key;
+
+  const borrowOpts = [];
+  const seenBorAddr = new Set();
+  for(const d of activeDebts){
+    const ak = String(d.cur?.address || d.sym).toLowerCase();
+    if(seenBorAddr.has(ak)) continue;
+    seenBorAddr.add(ak);
+    borrowOpts.push({key:ak, sym:d.sym, addr:d.cur?.address||'', price:d.price, g:d.g, existing:true});
+  }
+  const extraBor = (m.reserves||[])
+    .filter(r => {
+      const a = r.underlyingToken?.address;
+      if(!a || !r.borrowInfo) return false;
+      const ak = String(a).toLowerCase();
+      return !seenBorAddr.has(ak) && +r.usdExchangeRate > 0;
+    })
+    .map(r => {
+      const a = r.underlyingToken.address, sym = r.underlyingToken.symbol;
+      const p = effPrice(sym, r.usdExchangeRate);
+      return {key:String(a).toLowerCase(), sym, addr:a, price:p, g:priceGroup(sym, p), existing:false};
+    })
+    .sort((a,b)=>{
+      const sa = isPureStable(a.sym) ? 0 : 1, sb = isPureStable(b.sym) ? 0 : 1;
+      return sa !== sb ? sa - sb : a.sym.localeCompare(b.sym);
+    });
+  borrowOpts.push(...extraBor);
+  if(!borrowOpts.length){
+    borrowOpts.push({key:'usd', sym:'USDC / USD', addr:'', price:1, g:null, existing:false});
+  }
+  if(!borrowOpts.some(o=>o.key===simSt.borKey)) simSt.borKey = borrowOpts[0].key;
+
+  const hfSimWrap = document.getElementById('hfSim'+i);
+  const showHfSim = activeDebts.length > 0 || (view.debt > 0.5) || coll().length > 0 || (view.coll > 0.5)
+    || parseUsdInput(simSt.addUsd) > 0 || parseUsdInput(simSt.repayUsd) > 0 || parseUsdInput(simSt.borUsd) > 0;
+  const ltFmt = v => fmtPct(v, Math.abs(v*100 - Math.round(v*100)) > 0.01 ? 1 : 0);
+  const eyeOffSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+  const eyeOnSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  if(hfSimWrap && showHfSim){
+    const collOptHtml = collOpts.map(o =>
+      `<option value="${esc(o.key)}" ${o.key===simSt.collKey?'selected':''}>${esc(o.sym)}${o.existing && extraColl.length?' ★':''} · LT ${ltFmt(o.lt)}</option>`
+    ).join('');
+    const debtOptHtml = debtOpts.map(o =>
+      `<option value="${esc(o.key)}" ${o.key===simSt.repayKey?'selected':''}>${esc(o.sym)}</option>`
+    ).join('');
+    const borOptHtml = borrowOpts.map(o =>
+      `<option value="${esc(o.key)}" ${o.key===simSt.borKey?'selected':''}>${esc(o.sym)}${o.existing && extraBor.length?' ★':''}</option>`
+    ).join('');
+    hfSimWrap.innerHTML = `<div class="hf-sim ${simSt.hidden?'collapsed':''}" id="hfSimBox${i}">
+      <div class="hf-sim-head">
+        <div class="hf-sim-head-l">
+          <b>Simular HF · Colateral / Dívida / Empréstimo</b>
+          <span id="hfSimMini${i}"></span>
+        </div>
+        <div class="hf-sim-head-r">
+          <button type="button" class="ghost hf-target-btn hf-sim-clr" id="hfSimClr${i}" hidden>Limpar</button>
+          <button type="button" class="ghost hf-target-btn hf-sim-tgl" id="hfSimTgl${i}" aria-expanded="${!simSt.hidden}">${simSt.hidden ? `${eyeOnSvg} Mostrar` : `${eyeOffSvg} Ocultar`}</button>
+        </div>
+      </div>
+      <div class="hf-sim-body" id="hfSimBody${i}" ${simSt.hidden?'hidden':''}>
+        <div class="hf-sim-grid">
+          <div class="hf-sim-box">
+            <div class="hf-sim-lbl add"><span>+ Adicionar Colateral</span><span class="hint">USD</span></div>
+            <div class="hf-sim-row">
+              <select class="hf-sim-sel" id="hfSimCollSel${i}" aria-label="Ativo para adicionar como colateral">${collOptHtml}</select>
+              <div class="hf-sim-inp-wrap"><span>US$</span><input type="text" inputmode="decimal" class="hf-sim-inp" id="hfSimAddInp${i}" placeholder="0,00" value="${esc(simSt.addUsd)}" aria-label="Valor em USD para adicionar como colateral"></div>
+            </div>
+            <div class="hf-sim-sub priv" id="hfSimAddSub${i}"></div>
+          </div>
+          <div class="hf-sim-box">
+            <div class="hf-sim-lbl pay"><span>− Pagar Dívida</span><span class="hint">USD</span></div>
+            <div class="hf-sim-row">
+              <select class="hf-sim-sel" id="hfSimDebtSel${i}" aria-label="Ativo da dívida para pagar">${debtOptHtml}</select>
+              <div class="hf-sim-inp-wrap"><span>US$</span><input type="text" inputmode="decimal" class="hf-sim-inp" id="hfSimRepayInp${i}" placeholder="0,00" value="${esc(simSt.repayUsd)}" aria-label="Valor em USD para pagar dívida"><button type="button" class="ghost hf-sim-max" id="hfSimMax${i}" title="Preencher com o valor total da dívida">Máx</button></div>
+            </div>
+            <div class="hf-sim-sub priv" id="hfSimRepaySub${i}"></div>
+          </div>
+          <div class="hf-sim-box">
+            <div class="hf-sim-lbl bor"><span>+ Pegar Emprestado</span><span class="hint">USD</span></div>
+            <div class="hf-sim-row">
+              <select class="hf-sim-sel" id="hfSimBorSel${i}" aria-label="Ativo para pegar emprestado">${borOptHtml}</select>
+              <div class="hf-sim-inp-wrap"><span>US$</span><input type="text" inputmode="decimal" class="hf-sim-inp" id="hfSimBorInp${i}" placeholder="0,00" value="${esc(simSt.borUsd)}" aria-label="Valor em USD para pegar emprestado"><button type="button" class="ghost hf-sim-max" id="hfSimMaxBor${i}" title="Preencher com o valor máximo disponível para emprestar">Máx</button></div>
+            </div>
+            <div class="hf-sim-sub priv" id="hfSimBorSub${i}"></div>
+          </div>
+        </div>
+        <div class="hf-sim-res" id="hfSimRes${i}"></div>
+      </div>
+    </div>`;
+  }
   const qs = items.map(x=>x.q); items.forEach(x=>x.q=x.q0); const r0 = calc(); items.forEach((x,k)=>x.q=qs[k]);
   const upd = () => {
     const r = calc();
@@ -3386,7 +3574,226 @@ function setupSim(c,i){
         hftEl.innerHTML = '';
       }
     }
+    const simResEl = document.getElementById('hfSimRes'+i);
+    if(simResEl){
+      const curHf = chg ? r.hf : (view.hf != null ? view.hf : r.hf);
+      const CwEff = (debtVal > 0 && isFinite(curHf)) ? curHf * debtVal : r.Cw;
+      const cOpt = collOpts.find(o => o.key === simSt.collKey) || collOpts[0];
+      const dOpt = debtOpts.find(o => o.key === simSt.repayKey) || debtOpts[0];
+      const bOpt = borrowOpts.find(o => o.key === simSt.borKey) || borrowOpts[0];
+      const addUsd = parseUsdInput(simSt.addUsd);
+      const repayUsdRaw = parseUsdInput(simSt.repayUsd);
+      const borUsd = parseUsdInput(simSt.borUsd);
+      const maxRepay = dOpt && dOpt.item ? Math.min(debtVal, usd(dOpt.item)) : debtVal;
+      const effRepay = Math.min(maxRepay, repayUsdRaw);
+      const cPrice = cOpt && cOpt.price > 0 ? cOpt.price * fac(cOpt.g) : 0;
+      const dPrice = dOpt && dOpt.price > 0 ? dOpt.price * fac(dOpt.g) : 0;
+      const bPrice = bOpt && bOpt.price > 0 ? bOpt.price * fac(bOpt.g) : 0;
+      const cLtv = cOpt && cOpt.ltv > 0 ? cOpt.ltv : (cOpt ? cOpt.lt * 0.9 : 0);
+      const maxBorrowable = Math.max(0, availVal + addUsd * cLtv + effRepay);
+      const availAfter = Math.max(0, maxBorrowable - borUsd);
+      const overBorrow = borUsd > maxBorrowable + 0.01;
+
+      const addSub = document.getElementById('hfSimAddSub'+i);
+      if(addSub){
+        if(addUsd > 0){
+          const qty = cPrice > 0 ? addUsd / cPrice : 0;
+          addSub.innerHTML = qty > 0
+            ? `≈ <b>+${fmtNum(qty, qty < 1 ? 6 : 4)} ${esc(cOpt.sym)}</b> · LT ${ltFmt(cOpt.lt)}`
+            : `<b>+${fmtUsd(addUsd, 2)}</b> em ${esc(cOpt.sym)} · LT ${ltFmt(cOpt.lt)}`;
+        }else{
+          addSub.textContent = `LT ${ltFmt(cOpt.lt)}${cPrice > 0 ? ` · Preço ${fmtUsd(cPrice, cPrice < 10 ? 2 : 0)}` : ''}`;
+        }
+      }
+      const repaySub = document.getElementById('hfSimRepaySub'+i);
+      if(repaySub){
+        if(repayUsdRaw > 0){
+          const qty = dPrice > 0 ? effRepay / dPrice : 0;
+          const rest = Math.max(0, maxRepay - effRepay);
+          repaySub.innerHTML = `${qty > 0 ? `≈ <b>${fmtNum(qty, qty < 1 ? 6 : 4)} ${esc(dOpt.sym)}</b> · ` : ''}Restante: <b>${fmtUsd(rest, 2)}</b>${repayUsdRaw > maxRepay + 0.01 ? ' (quitada)' : ''}`;
+        }else{
+          repaySub.textContent = maxRepay > 0.005
+            ? `Dívida atual${dOpt && dOpt.item ? ` (${dOpt.sym})` : ''}: ${fmtUsd(maxRepay, 2)}`
+            : 'Sem dívida ativa';
+        }
+      }
+      const borSub = document.getElementById('hfSimBorSub'+i);
+      if(borSub){
+        if(borUsd > 0){
+          const qty = bPrice > 0 ? borUsd / bPrice : 0;
+          borSub.innerHTML = `${qty > 0 ? `≈ <b>+${fmtNum(qty, qty < 1 ? 6 : 4)} ${esc(bOpt.sym)}</b> · ` : ''}${overBorrow ? `<span class="neg">Acima do LTV máx (${fmtUsd(maxBorrowable, 0)})</span>` : `Disp. após: <b>${fmtUsd(availAfter, 0)}</b>`}`;
+        }else{
+          borSub.textContent = `Disponível: ${fmtUsd(maxBorrowable, 0)}${bPrice > 0 && bOpt?.g ? ` · Preço ${fmtUsd(bPrice, bPrice < 10 ? 2 : 0)}` : ''}`;
+        }
+      }
+
+      const active = addUsd > 0 || repayUsdRaw > 0 || borUsd > 0;
+      const clrBtn = document.getElementById('hfSimClr'+i);
+      if(clrBtn) clrBtn.hidden = !active;
+      const miniEl = document.getElementById('hfSimMini'+i);
+      simResEl.classList.toggle('on', active);
+      if(!active){
+        if(miniEl) miniEl.innerHTML = '';
+        simResEl.innerHTML = '<span class="hint">Digite um valor em US$ em <b>Adicionar Colateral</b>, <b>Pagar Dívida</b> e/ou <b>Pegar Emprestado</b> para ver como ficará o Health Factor.</span>';
+      }else{
+        const newColl = collVal + addUsd;
+        const newDebt = Math.max(0, debtVal - effRepay + borUsd);
+        const newCw = CwEff + addUsd * (cOpt ? cOpt.lt : 0);
+        const newHf = newDebt > 0.005 ? (newCw / newDebt) : Infinity;
+        const newLtv = newColl > 0 ? newDebt / newColl : 0;
+        const netDebtDelta = newDebt - debtVal;
+        if(miniEl){
+          miniEl.innerHTML = simSt.hidden
+            ? `<span class="pill" style="border-color:var(--accent);color:var(--text)">Novo HF: <b class="${hfClass(newHf)}">${hfTxt(newHf)}</b></span>`
+            : '';
+        }
+        let deltaPill = '';
+        if(!isFinite(newHf)){
+          deltaPill = '<span class="pill" style="border-color:var(--good);color:var(--good)">Dívida quitada</span>';
+        }else if(isFinite(curHf)){
+          const diff = newHf - curHf;
+          const col = diff >= 0 ? 'var(--good)' : 'var(--bad)';
+          deltaPill = `<span class="pill" style="border-color:${col};color:${col}">${diff>=0?'+':''}${diff.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`;
+        }
+        let warnPill = '';
+        if(isFinite(newHf) && newHf < 1){
+          warnPill = ' <span class="pill" style="border-color:var(--bad);color:var(--bad)">⚠ Liquidação imediata (HF &lt; 1)</span>';
+        }else if(overBorrow){
+          warnPill = ' <span class="pill" style="border-color:var(--warn);color:var(--warn)">Acima do LTV máx</span>';
+        }else if(isFinite(newHf) && newHf < 1.1){
+          warnPill = ' <span class="pill" style="border-color:var(--bad);color:var(--bad)">Risco crítico</span>';
+        }
+        let liqNewPart = '';
+        if(newDebt > 0.005){
+          const volGs = [...new Set([
+            ...coll().filter(x => x.q > 0 && x.g).map(x => x.g),
+            ...(addUsd > 0 && cOpt?.g ? [cOpt.g] : []),
+            ...(borUsd > 0 && bOpt?.g ? [bOpt.g] : [])
+          ])];
+          volGs.sort((ga, gb) => {
+            if(ga === 'BTC') return -1;
+            if(gb === 'BTC') return 1;
+            const wa = coll().filter(x => x.g === ga).reduce((a,x) => a + usd(x)*x.lt, 0) + (cOpt?.g === ga ? addUsd * cOpt.lt : 0);
+            const wb = coll().filter(x => x.g === gb).reduce((a,x) => a + usd(x)*x.lt, 0) + (cOpt?.g === gb ? addUsd * cOpt.lt : 0);
+            return wb - wa;
+          });
+          const mainG = volGs[0];
+          if(mainG){
+            const rf = ref(mainG) || (cOpt?.g === mainG && cPrice > 0 ? {price: cOpt.price} : (bOpt?.g === mainG && bPrice > 0 ? {price: bOpt.price} : null));
+            const cl = coll(), db = debts();
+            let A = k * cl.filter(x => x.g !== mainG).reduce((a,x) => a + usd(x)*x.lt, 0);
+            let B = k * cl.filter(x => x.g === mainG).reduce((a,x) => a + x.q*x.price*x.lt, 0);
+            let Cc = db.filter(x => x.g !== mainG).reduce((a,x) => a + usd(x), 0);
+            let Dd = db.filter(x => x.g === mainG).reduce((a,x) => a + x.q*x.price, 0);
+            const addF = fac(mainG) || 1;
+            if(cOpt?.g === mainG) B += (addUsd / addF) * cOpt.lt; else A += addUsd * (cOpt ? cOpt.lt : 0);
+            const dGrp = dOpt ? dOpt.g : null;
+            if(dGrp === mainG){
+              Dd = Math.max(0, Dd - (effRepay / addF));
+            }else if(dOpt && dOpt.key === '__all__' && Cc < effRepay){
+              const rem = effRepay - Cc;
+              Cc = 0;
+              Dd = Math.max(0, Dd - (rem / addF));
+            }else{
+              Cc = Math.max(0, Cc - effRepay);
+            }
+            const bGrp = bOpt ? bOpt.g : null;
+            if(borUsd > 0){
+              if(bGrp === mainG) Dd += borUsd / addF; else Cc += borUsd;
+            }
+            const ffNew = Math.abs(B - Dd) > 1e-9 ? (Cc - A) / (B - Dd) : null;
+            if(ffNew != null){
+              if(ffNew <= 0){
+                liqNewPart = `<span>Liquidação ${esc(mainG)}: <b class="pos">Sem liquidação</b></span>`;
+              }else if(rf && rf.price > 0){
+                const lpx = rf.price * ffNew;
+                liqNewPart = `<span>Nova liq. ${esc(mainG)}: <b>${fmtUsd(lpx, lpx < 10 ? 2 : 0)}</b> (${sgnPct(ffNew - 1)})</span>`;
+              }
+            }
+          }
+        }
+        const debtDeltaHtml = Math.abs(netDebtDelta) > 0.5
+          ? ` <span class="${netDebtDelta > 0 ? 'neg' : 'pos'} priv">(${netDebtDelta > 0 ? '+' : '−'}${fmtUsd(Math.abs(netDebtDelta), 0)})</span>`
+          : '';
+        simResEl.innerHTML = `
+          <div class="hf-sim-main">
+            <span>HF atual: <b class="${hfClass(curHf)}">${hfTxt(curHf)}</b></span>
+            <span class="hf-sim-arr">→</span>
+            <span class="hf-sim-new">Novo HF: <b class="${hfClass(newHf)}">${hfTxt(newHf)}</b></span>
+            ${deltaPill}${warnPill}
+          </div>
+          <div class="hf-sim-meta">
+            <span>Colateral: <b class="priv">${fmtUsd(newColl, 0)}</b>${addUsd > 0 ? ` <span class="pos priv">(+${fmtUsd(addUsd, 0)} ${esc(cOpt.sym)})</span>` : ''}</span>
+            <span>Dívida: <b class="priv">${fmtUsd(newDebt, 0)}</b>${debtDeltaHtml}</span>
+            <span>LTV: <b>${fmtPct(newLtv, 1)}</b></span>
+            <span>Disp. emprestar: <b class="priv">${fmtUsd(availAfter, 0)}</b></span>
+            ${liqNewPart}
+          </div>`;
+      }
+    }
   };
+  if(hfSimWrap && showHfSim){
+    const boxEl = document.getElementById('hfSimBox'+i);
+    const bodyEl = document.getElementById('hfSimBody'+i);
+    const tglBtn = document.getElementById('hfSimTgl'+i);
+    const cSel = document.getElementById('hfSimCollSel'+i);
+    const aInp = document.getElementById('hfSimAddInp'+i);
+    const dSel = document.getElementById('hfSimDebtSel'+i);
+    const rInp = document.getElementById('hfSimRepayInp'+i);
+    const mBtn = document.getElementById('hfSimMax'+i);
+    const bSel = document.getElementById('hfSimBorSel'+i);
+    const bInp = document.getElementById('hfSimBorInp'+i);
+    const mbBtn = document.getElementById('hfSimMaxBor'+i);
+    const clBtn = document.getElementById('hfSimClr'+i);
+    if(tglBtn) tglBtn.onclick = () => {
+      simSt.hidden = !simSt.hidden;
+      try{ localStorage.setItem(scopedKey(HF_SIM_VIS_KEY), simSt.hidden ? '0' : '1'); }catch(_e){}
+      if(boxEl) boxEl.classList.toggle('collapsed', simSt.hidden);
+      if(bodyEl) bodyEl.hidden = simSt.hidden;
+      tglBtn.setAttribute('aria-expanded', String(!simSt.hidden));
+      tglBtn.innerHTML = simSt.hidden ? `${eyeOnSvg} Mostrar` : `${eyeOffSvg} Ocultar`;
+      upd();
+    };
+    if(cSel) cSel.onchange = () => { simSt.collKey = cSel.value; upd(); };
+    if(aInp) aInp.oninput = () => { simSt.addUsd = aInp.value; upd(); };
+    if(dSel) dSel.onchange = () => { simSt.repayKey = dSel.value; upd(); };
+    if(rInp) rInp.oninput = () => { simSt.repayUsd = rInp.value; upd(); };
+    if(bSel) bSel.onchange = () => { simSt.borKey = bSel.value; upd(); };
+    if(bInp) bInp.oninput = () => { simSt.borUsd = bInp.value; upd(); };
+    if(mBtn) mBtn.onclick = () => {
+      const dOpt = debtOpts.find(o => o.key === simSt.repayKey) || debtOpts[0];
+      const curD = dOpt && dOpt.item ? usd(dOpt.item) : debts().reduce((a,x)=>a+usd(x),0);
+      const val = curD > 0 ? curD.toFixed(2).replace('.', ',') : '';
+      simSt.repayUsd = val;
+      if(rInp) rInp.value = val;
+      upd();
+    };
+    if(mbBtn) mbBtn.onclick = () => {
+      const rNow = calc();
+      const hfDiff = (isFinite(rNow.hf) && isFinite(r0.hf)) ? Math.abs(rNow.hf - r0.hf) : (rNow.hf === r0.hf ? 0 : 1);
+      const isChg = Math.abs(rNow.net - r0.net) + Math.abs(rNow.debt - r0.debt) + hfDiff > 0.005;
+      const curAvail = isChg ? rNow.avail : view.avail;
+      const curDebt = isChg ? rNow.debt : view.debt;
+      const cOpt = collOpts.find(o => o.key === simSt.collKey) || collOpts[0];
+      const dOpt = debtOpts.find(o => o.key === simSt.repayKey) || debtOpts[0];
+      const addU = parseUsdInput(simSt.addUsd);
+      const maxR = dOpt && dOpt.item ? Math.min(curDebt, usd(dOpt.item)) : curDebt;
+      const effR = Math.min(maxR, parseUsdInput(simSt.repayUsd));
+      const cLtv = cOpt && cOpt.ltv > 0 ? cOpt.ltv : (cOpt ? cOpt.lt * 0.9 : 0);
+      const mx = Math.max(0, curAvail + addU * cLtv + effR);
+      const val = mx > 0 ? mx.toFixed(2).replace('.', ',') : '';
+      simSt.borUsd = val;
+      if(bInp) bInp.value = val;
+      upd();
+    };
+    if(clBtn) clBtn.onclick = () => {
+      simSt.addUsd = ''; simSt.repayUsd = ''; simSt.borUsd = '';
+      if(aInp) aInp.value = '';
+      if(rInp) rInp.value = '';
+      if(bInp) bInp.value = '';
+      upd();
+    };
+  }
   const setQ = y => { if(Math.abs(y.q-y.q0) <= 1e-9*Math.max(1,y.q0)){ y.q=y.q0; delete SIM_Q[y.key]; } else SIM_Q[y.key]=y.q; };
   el.querySelectorAll('.undo').forEach(btn=>btn.onclick=()=>{
     const j=+btn.dataset.j, x=items[j];
@@ -3785,7 +4192,7 @@ function go(){
   if($('#addr').value.trim()){ const ok = addWallet(); if(!ok && !parseAddrs($('#addr').value).length && !WALLETS.length){ setStatus('Endereço inválido — use um endereço EVM (0x...) ou Solana (Base58).'); return; } }
   const addrs = WALLETS.map(w=>w.addr);
   if(!addrs.length){ setStatus('Adicione pelo menos uma carteira.'); return; }
-  SIM_Q = {}; SIM_ADD = {}; SW_FORM = {}; SWAPS = {};
+  SIM_Q = {}; SIM_ADD = {}; SW_FORM = {}; SWAPS = {}; HF_SIM = {};
   MANUAL_PRICES = {}; MANUAL_WBTC = null; SIM_ASSET = 'BTC'; STRESS_PCT = 0;
   document.querySelectorAll('.stress-btn').forEach(b=>b.classList.toggle('on', +b.dataset.s === 0));
   if($('#stressHint')) $('#stressHint').textContent = 'Simula queda simultânea em todos os ativos voláteis';
@@ -4081,7 +4488,7 @@ function renderAuthBtn(){
 function switchActiveProfile(autoLoad){
   renderAuthBtn();
   STATE = null;
-  SIM_Q = {}; SIM_ADD = {}; SW_FORM = {}; SWAPS = {};
+  SIM_Q = {}; SIM_ADD = {}; SW_FORM = {}; SWAPS = {}; HF_SIM = {};
   LAST_ALERT_SIG = ''; LAST_ALERT_TS = 0;
   loadSavedAlertsState();
   loadMoveSnapState();
